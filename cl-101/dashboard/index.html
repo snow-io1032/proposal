@@ -4,492 +4,671 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>売上・損益ダッシュボード</title>
+<title>売上ダッシュボード</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&family=Noto+Sans+JP:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: a store's morning report, dense and exact
-   IDEA the printed daily sales sheet pinned in the back office: one finding, figures by department, colour stamps
-   PICTURE the 8-week daily sales line against last year, then per-view the main chart (profit path, hour curve, price–profit curve)
-   COLOUR white, black, concrete #d8d8d4 planes, safety yellow #ffe600 on the active tab; red/amber/green/blue only as judgment stamps
-   TYPE Hanken Grotesk 800 + Hanken Grotesk / Noto Sans JP
-   LAYOUT title and controls in a top band, tabs, finding + tiles, wide chart, table; phone: one column, tables scroll */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#efefec);--mute:light-dark(#5d5d58,#a9a9a3);--plane:light-dark(#d8d8d4,#2c2c2a);--soft:light-dark(#f1f1ee,#232321);--rule:light-dark(#d0d0cb,#3a3a37);--hi:#ffe600;--red:light-dark(#c8352f,#ff6b63);--amb:light-dark(#b07800,#f0b429);--grn:light-dark(#1f7a47,#4cc884);--blu:light-dark(#2457b8,#6ea1ee);--ly:light-dark(#a3a39d,#6d6d68)}
+/* VOICE work: a calm store-management console that answers "how did we do, where, and what next" before showing any table
+   IDEA the store manager's binder: a cover page of findings, the familiar daily report sheet, then tabbed sections behind it
+   PICTURE per view one large chart or the report itself; deltas as coloured pills, departments as diverging bars from a centre line
+   COLOUR pale steel ground, white cards, ink text, one blue for this year, grey for last year, green/red only for up/down
+   TYPE Inter for figures + Noto Sans JP for text
+   LAYOUT left rail of sections on desktop, top scroller on phone; every view: finding, 3–4 figures, main chart, then detail */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5f8,#0e1114);--card:light-dark(#ffffff,#161a1f);--ink:light-dark(#14171a,#e8ebee);--mute:light-dark(#5c6670,#9aa4ae);--line:light-dark(#e1e5ea,#272d34);
+--acc:light-dark(#1f4fd1,#80a4ff);--accbg:light-dark(#eaf0ff,#1a2442);--ly:light-dark(#aab2bb,#59636d);--up:light-dark(#0f7a50,#3fcf8e);--dn:light-dark(#c62f28,#ff6b61);
+--upbg:light-dark(#e6f5ee,#123326);--dnbg:light-dark(#fdecea,#3a1715);--head:light-dark(#eef1f4,#20262d);--tot:light-dark(#e2f5f7,#12333a);--rail:light-dark(#ffffff,#12161a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk","Noto Sans JP",system-ui,sans-serif;overflow-x:clip;font-feature-settings:"palt"}
-.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-h1,h2,h3{line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
-table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}th{font-weight:600;color:var(--mute);font-size:13px}td:first-child,th:first-child{text-align:left}
-.scroll{overflow-x:auto}.num{font-variant-numeric:tabular-nums}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Inter","Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;overflow-x:clip;font-feature-settings:"palt"}
+h1,h2,h3{margin:0;line-height:1.2;letter-spacing:-.015em;text-wrap:balance}
+.num{font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 12px}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--mute)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.top{background:var(--plane)}
-.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
-.top h1{font-size:clamp(28px,4vw,44px);font-weight:800}
-.top p{margin:8px 0 0;color:var(--mute);font-size:14px}
-.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
-.ctl label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
-input,select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--ink);border-radius:4px;min-height:44px;padding:6px 10px}
-button{cursor:pointer;font-weight:600}button:hover{background:var(--soft)}
-:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
-.src{font-size:13px;padding:6px 10px;border:1px dashed var(--ink);border-radius:4px;max-width:22em}
-.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ink)}
-.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px)}
-.tabs a{flex:none;padding:12px 14px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:5px solid transparent;min-height:44px}
-.tabs a[aria-current=page]{border-bottom-color:var(--hi);background:light-dark(#fffbd1,#3a3510)}
-@media(max-width:700px){.top .wrap{grid-template-columns:1fr}}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100%}
+.rail{background:var(--rail);border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px}
+.brand b{display:block;font-size:17px;font-weight:800}.brand span{font-size:12.5px;color:var(--mute)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav p{margin:12px 8px 4px;font-size:12px;color:var(--mute);font-weight:600}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;min-height:40px}
+.nav a:hover{background:var(--bg)}
+.nav a[aria-current=page]{background:var(--accbg);color:var(--acc)}
+.nav a i{width:8px;height:8px;border-radius:2px;background:var(--line);flex:none}.nav a[aria-current=page] i{background:var(--acc)}
+.nav a em{margin-left:auto;font-style:normal;font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:0 7px}
+.rail .foot{margin-top:auto;font-size:12.5px;color:var(--mute)}
+.main{padding:22px clamp(16px,3vw,40px) 60px;max-width:1320px;width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.bar label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.chip{font-size:12.5px;border-radius:999px;padding:5px 12px;background:var(--card);border:1px solid var(--line);color:var(--mute)}
+.chip.sample{border-color:var(--acc);color:var(--acc);background:var(--accbg)}
+@media(max-width:1000px){.app{grid-template-columns:1fr}.rail{position:sticky;height:auto;flex-direction:row;align-items:center;padding:8px 12px;z-index:9;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}
+ .brand,.rail .foot,.nav p{display:none}.nav{flex-direction:row}.nav a{flex:none}.nav a em{display:none}}
 </style>
-<header class="band top"><div class="wrap">
-  <div>
-    <h1>売上・損益ダッシュボード</h1>
-    <p>POSデータの分析画面（試作・サンプルデータ）。今の時報はそのまま残し、同じデータをここで分析します。</p>
+<div class="app">
+<aside class="rail" aria-label="メニュー">
+  <div class="brand"><b>売上ダッシュボード</b><span>POSデータの日報と分析</span></div>
+  <nav class="nav" id="nav">
+    <p>毎日見る</p>
+    <a href="#home" data-v="home"><i></i>ホーム</a>
+    <a href="#nippo" data-v="nippo"><i></i>日報</a>
+    <a href="#bumon" data-v="bumon"><i></i>部門</a>
+    <p>振り返る</p>
+    <a href="#suii" data-v="suii"><i></i>推移</a>
+    <a href="#pl" data-v="pl"><i></i>損益<em>試作</em></a>
+    <a href="#items" data-v="items"><i></i>売れ筋と価格<em>試作</em></a>
+    <p>データ</p>
+    <a href="#data" data-v="data"><i></i>日報フォルダ・取り込み</a>
+  </nav>
+  <div class="foot" id="foot">読み込み中…</div>
+</aside>
+<main class="main">
+  <div class="bar">
+    <label for="day">日報の日付 <select id="day"></select></label>
+    <span class="chip" id="chip" role="status">読み込み中…</span>
   </div>
-  <div class="ctl">
-    <label for="base">基準日<input type="date" id="base"></label>
-    <div class="src" id="src" role="status">データを読み込み中…</div>
-  </div>
-</div></header>
-<nav class="tabs" aria-label="画面"><div class="wrap">
-  <a href="#keiei" data-v="keiei">経営</a><a href="#pl" data-v="pl">損益</a><a href="#dept" data-v="dept">部門</a><a href="#import" data-v="import">データ取り込み</a>
-</div></nav>
 
 <style>
 .view{display:none}.view.on{display:block}
-.lead{font-size:clamp(22px,2.6vw,32px);font-weight:800;margin:0 0 6px}
-.sub{color:var(--mute);font-size:14px;margin:0 0 20px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin-bottom:24px}
-.tile{background:var(--bg);padding:14px 16px}
-.tile h3{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:6px}
-.tile .v{font-size:clamp(24px,2.6vw,32px);font-weight:800;letter-spacing:-.02em;white-space:nowrap}
-.tile .c{font-size:14px;margin-top:4px}
-.st{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.st::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--k,var(--ly))}
-.st.r{--k:var(--red)}.st.y{--k:var(--amb)}.st.g{--k:var(--grn)}.st.b{--k:var(--blu)}
-.grid2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px;align-items:start}
-@media(max-width:900px){.grid2{grid-template-columns:1fr}}
-.box{border-top:2px solid var(--ink);padding-top:12px;margin-bottom:28px}
-.box h2{font-size:20px;font-weight:800;margin-bottom:4px}
-.box .note{font-size:13px;color:var(--mute);margin:4px 0 10px}
-.fig{position:relative;height:300px}
-.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.fig svg text{font-size:12px;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:4px;white-space:nowrap;display:none;z-index:2}
-.key{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mute);margin-bottom:6px}
-.key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;background:var(--ink)}
-.key i.ly{background:var(--ly)}.key i.tg{background:var(--blu)}
-.sample{font-size:12px;color:var(--mute);border-left:3px solid var(--hi);padding-left:8px;margin:0 0 12px}
-tr.sel td{background:var(--soft)}
-.seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.seg button{min-height:38px;padding:4px 12px;font-size:14px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hero{margin:4px 0 20px}
+.hero h1{font-size:clamp(24px,2.8vw,34px);font-weight:800}
+.hero p{margin:8px 0 0;color:var(--mute);max-width:62em}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(14.5em,1fr));gap:14px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.kpi h3{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:6px}
+.kpi .v{font-size:clamp(26px,2.6vw,34px);font-weight:800;letter-spacing:-.02em;white-space:nowrap;line-height:1.1}
+.kpi .v small{font-size:15px;font-weight:600;margin-left:3px;color:var(--mute)}
+.kpi .s{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:10px;font-size:13px;color:var(--mute);align-items:center}
+.dl{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:1px 9px;font-weight:700;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dl.up{background:var(--upbg);color:var(--up)}.dl.dn{background:var(--dnbg);color:var(--dn)}.dl.na{background:var(--head);color:var(--mute)}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin-bottom:16px;align-items:start}
+.grid.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:1100px){.grid,.grid.even{grid-template-columns:1fr}}
+.card h2{font-size:17px;font-weight:800;margin-bottom:2px}
+.card .note{font-size:13px;color:var(--mute);margin:2px 0 12px}
+.badge{display:inline-block;font-size:12px;font-weight:700;color:var(--acc);background:var(--accbg);border-radius:999px;padding:2px 10px;margin-bottom:10px}
+.fig{position:relative;height:290px}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig svg text{font-size:12px;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px;font-family:Inter,"Noto Sans JP",sans-serif}
+.tip{position:absolute;top:-8px;pointer-events:none;background:var(--ink);color:var(--card);font-size:13px;padding:5px 9px;border-radius:6px;white-space:nowrap;display:none;z-index:3}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--mute);margin-bottom:6px}
+.key i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px;background:var(--acc)}.key i.ly{background:var(--ly)}.key i.l2{background:var(--ly);opacity:.45}.key i.tg{background:var(--up)}
+.link{color:var(--acc);font-weight:600;text-decoration:none;font-size:14px}.link:hover{text-decoration:underline}
+/* 部門の横棒（中央から左右） */
+.dv{display:grid;grid-template-columns:minmax(6em,10em) minmax(0,1fr) 5.4em 4.4em 4.4em;gap:10px;align-items:center;padding:6px 8px;border-radius:8px;font-size:14px}
+.dv.click{cursor:pointer}.dv.click:hover{background:var(--bg)}.dv.sel{background:var(--accbg)}
+.dv .t{position:relative;height:14px}.dv .t i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--up)}.dv .t i.m{background:var(--dn)}
+.dv .t b{position:absolute;left:50%;top:-5px;bottom:-5px;border-left:1px solid var(--ly)}
+.dv .r{text-align:right;font-variant-numeric:tabular-nums}
+.dv.cp{grid-template-columns:minmax(5em,8.5em) minmax(0,1fr) 5em}
+.dvh{font-size:12px;color:var(--mute);border-bottom:1px solid var(--line);border-radius:0;margin-bottom:4px}
+@media(max-width:560px){.dv{grid-template-columns:6.5em minmax(0,1fr) 4.8em;font-size:13px}.dv .h{display:none}}
+/* 表 */
+table.tb{border-collapse:collapse;width:100%;font-size:14px}
+table.tb th{font-size:12.5px;color:var(--mute);font-weight:600;text-align:right;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.tb td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.tb th:first-child,table.tb td:first-child{text-align:left}
+table.tb tr.b td{font-weight:700}
+.neg{color:var(--dn)}.pos{color:var(--up)}
+.seg{display:inline-flex;background:var(--head);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;min-height:38px;border-radius:8px;font-size:14px;padding:4px 12px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.ctl label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.warn{font-size:13.5px;padding:10px 14px;border-radius:10px;background:var(--dnbg);color:var(--ink);margin-bottom:14px}
 </style>
-<main class="band"><div class="wrap">
 
-<section class="view" id="v-keiei" aria-labelledby="h-keiei">
-  <h2 class="lead" id="h-keiei">—</h2>
-  <p class="sub" id="keiei-sub">前年は同じ曜日どうしで比べています（52週前）。色は気づきのための目印で、評価には使いません。</p>
-  <div class="tiles" id="k-tiles"></div>
-  <div class="grid2">
-    <div class="box" id="k-chartbox"><h2>直近8週の日次売上</h2><p class="note">今年と、前年の同じ曜日の売上。週末型の山がそろっているかを見ます。</p>
-      <div class="key"><span><i></i>今年</span><span><i class="ly"></i>前年同曜日</span></div>
-      <div class="fig" id="k-chart"></div></div>
-    <div class="box" id="k-watch"><h2>注目する部門</h2><p class="note">今期累計の前年比が低い順。原因を探す出発点です。</p><div id="k-watchlist"></div></div>
+<!-- ホーム -->
+<section class="view" id="v-home" aria-labelledby="h-home">
+  <div class="hero"><h1 id="h-home">—</h1><p id="p-home"></p></div>
+  <div class="kpis" id="home-kpi"></div>
+  <div class="grid">
+    <div class="card"><h2>直近8週の売上</h2><p class="note">毎日の売上と、前年の同じ曜日。土日の山がそろっているかを見ます。</p>
+      <div class="key"><span><i></i>今年</span><span><i class="ly"></i>前年同曜日</span></div><div class="fig" id="home-chart"></div></div>
+    <div class="card"><h2>今月、前年との差が大きい部門</h2><p class="note">月初からの前年差（千円）。左に伸びるほど前年を下回っています。</p>
+      <div id="home-dv"></div><p style="margin:10px 0 0"><a class="link" href="#bumon">すべての部門を見る</a>　<a class="link" href="#nippo">日報を見る</a></p></div>
   </div>
-  <div class="box" id="k-depts"><h2>部門別の前年比</h2>
-    <p class="note">色：<span class="st r">前年割れ</span>　<span class="st y">前年並み〜+1%未満</span>　<span class="st g">+1%以上（1年目目標）</span>　<span class="st b">+2.5%以上（2年目目標）</span></p>
-    <div class="scroll"><table id="k-table"></table></div></div>
 </section>
 
+<style>
+.paper{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.msg{white-space:pre-wrap;line-height:1.75;font-size:15px;margin:0 0 16px;padding:12px 16px;background:var(--bg);border-radius:8px;max-width:52em}
+.msg .r{color:var(--dn)}
+table.xl{border-collapse:collapse;font-size:13px;margin:0 0 18px}
+table.xl th,table.xl td{border:1px solid var(--line);padding:4px 8px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+table.xl th{background:var(--head);font-weight:600;text-align:center;color:var(--ink)}
+table.xl td.c{text-align:center;color:var(--mute)}table.xl td.n{text-align:left}
+table.xl tr.tot td{background:var(--tot);font-weight:700}
+table.xl tr.grp td{background:var(--bg);font-weight:600}
+table.xl td.neg{color:var(--dn)}
+table.xl .blk{border-left:2px solid var(--mute)}
+@media print{
+  @page{size:A4 landscape;margin:7mm}
+  body{background:#fff!important;color:#000}
+  .rail,.bar,.view:not(#v-nippo),.noprint{display:none!important}
+  .app{display:block}.main{padding:0;max-width:none}.paper{border:0;padding:0}#v-nippo{display:block!important}
+  table.xl{font-size:7.4px;margin:0 0 6px}table.xl th,table.xl td{padding:1px 3px;border-color:#777}
+  table.xl th{background:#e6e6e6!important;color:#000}table.xl tr.tot td{background:#d4f5f8!important}
+  .msg{background:#fff;padding:0;font-size:10px}.pb{break-before:page}
+}
+</style>
+<!-- 日報 -->
+<section class="view" id="v-nippo" aria-labelledby="h-nippo">
+  <div class="hero noprint"><h1 id="h-nippo">—</h1><p>今お使いの日報と同じ計算・同じ形です。ランキングは月次の前年差の小さい順に並んでいます。</p></div>
+  <div class="ctl noprint">
+    <div class="seg" id="mode" role="group" aria-label="表示の形"><button type="button" data-m="rank" aria-pressed="true">ランキング（月次）</button><button type="button" data-m="full" aria-pressed="false">全体（日次・月次・年次）</button></div>
+    <button type="button" id="print">印刷・PDFで保存</button>
+  </div>
+  <div id="nippo-warn"></div>
+  <div class="paper" id="report"></div>
+</section>
+
+<!-- 部門 -->
+<section class="view" id="v-bumon" aria-labelledby="h-bumon">
+  <div class="hero"><h1 id="h-bumon">—</h1><p>月初からの前年差を部門ごとに並べています。部門を選ぶと、右に細かい分類が出ます。</p></div>
+  <div class="grid">
+    <div class="card"><h2>部門別の前年差（月次・千円）</h2><p class="note">前%は前年比、予%は予算比です。</p><div id="dvbars"></div></div>
+    <div class="card"><h2 id="dpt-title">細かい分類</h2><p class="note" id="dpt-note"></p><div class="scroll" id="dpt"></div></div>
+  </div>
+  <div class="card"><h2>読み込んだ日ごとの店舗計</h2><p class="note">日報フォルダを読み込むと、日ごとの記録がここに並びます。</p><div class="scroll" id="days"></div></div>
+</section>
+
+<style>
+.fy{display:grid;grid-template-columns:5.6em minmax(0,1fr) 6.6em 4.8em;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.fy .t{height:16px;background:var(--bg);border-radius:4px;overflow:hidden}.fy .t i{display:block;height:100%;background:var(--ly)}.fy.cur .t i{background:var(--acc)}
+</style>
+<!-- 推移 -->
+<section class="view" id="v-suii" aria-labelledby="h-suii">
+  <div class="hero"><h1 id="h-suii">—</h1><p>日別実績から計算しています。年度は2月始まり、月と年は前年の同じ日付まで、日は前年の同じ曜日と比べています。</p></div>
+  <div class="kpis" id="suii-kpi"></div>
+  <div class="grid even">
+    <div class="card"><h2>月別の売上</h2><p class="note">締まった月まで。途中の月は下の表で見られます。</p><div class="key"><span><i></i>今期</span><span><i class="ly"></i>前期</span><span><i class="l2"></i>前々期</span></div><div class="fig" id="suii-month"></div></div>
+    <div class="card"><h2>年度ごとの売上</h2><p class="note" id="fy-note"></p><div id="suii-fy"></div></div>
+  </div>
+  <div class="card"><h2>今期の月別</h2><div class="scroll" id="suii-table"></div></div>
+</section>
+
+<!-- 損益（試作） -->
 <section class="view" id="v-pl" aria-labelledby="h-pl">
-  <h2 class="lead" id="h-pl">—</h2>
-  <p class="sub">売上と粗利はPOS（商品別の原価）から、経費は会計の月次試算表から取り込む想定です。今はどちらもサンプルです。</p>
-  <div class="ctl" style="margin-bottom:16px"><label for="pl-month">月<select id="pl-month"></select></label></div>
-  <div class="box"><h2>損益計算書（月次）</h2><div class="scroll"><table id="pl-table"></table></div></div>
-  <div class="grid2">
-    <div class="box"><h2>期の累計利益の歩み</h2><p class="note" id="pl-chart-note">4月からの利益の積み上げ。目標ペースは今期を黒字化計画の1年目（−1,620万円）と仮定した線です。</p>
-      <div class="key"><span><i></i>今期</span><span><i class="ly"></i>前期</span><span><i class="tg"></i>目標ペース</span></div>
-      <div class="fig" id="pl-chart"></div></div>
-    <div class="box"><h2>部門別の粗利</h2><p class="note">生鮮・惣菜の原価は推定値です。</p><div class="scroll"><table id="pl-dept"></table></div></div>
+  <span class="badge">試作・架空のデータ</span>
+  <div class="hero"><h1 id="h-pl">—</h1><p>本番では、売上と粗利をPOS（商品別の原価）から、経費を会計の月次試算表から取り込みます。</p></div>
+  <div class="ctl"><label for="pl-month">月 <select id="pl-month"></select></label></div>
+  <div class="card" style="margin-bottom:16px"><h2>損益計算書</h2><div class="scroll"><table class="tb" id="pl-table"></table></div></div>
+  <div>
+    <div class="card"><h2>期の累計利益の歩み</h2><p class="note">2月からの利益の積み上げ（万円）。</p><div class="key"><span><i></i>今期</span><span><i class="ly"></i>前期</span></div><div class="fig" id="pl-chart"></div></div>
   </div>
 </section>
 
-<section class="view" id="v-dept" aria-labelledby="h-dept">
-  <div class="ctl" style="margin-bottom:14px"><label for="dsel">部門<select id="dsel"></select></label><label for="msel">売れ筋の月<select id="msel"></select></label></div>
-  <h2 class="lead" id="h-dept">—</h2>
-  <p class="sub">部門リーダー向け。数字は基準日までのPOSデータから計算しています。</p>
-  <div class="tiles" id="d-tiles"></div>
-  <div class="box" id="d-sim"><h2>価格シミュレーション</h2>
-    <p class="note">価格を動かすと、予想販売数と粗利、部門の月売上の見込みが変わります。販売数の反応は部門ごとの目安で、見込みは幅で表示します。</p>
-    <div class="grid2">
-      <div>
-        <div class="ctl" style="margin-bottom:10px"><label for="s-item">商品<select id="s-item"></select></label><label for="s-price">売価（円）<input type="number" id="s-price" inputmode="numeric" style="width:8em"></label></div>
-        <input type="range" id="s-range" aria-label="売価の調整" style="width:100%">
-        <div class="fig" id="s-chart" style="height:240px"></div>
-      </div>
+<style>
+.sim{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.sim{grid-template-columns:1fr}}
+.res{background:var(--accbg);border-radius:12px;padding:16px 18px}
+.res .big{font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.02em;white-space:nowrap;line-height:1.15}
+.res dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px;margin:14px 0 0}
+.res dt{font-size:12.5px;color:var(--mute)}.res dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;padding:0;border:0;background:transparent;accent-color:var(--acc)}
+</style>
+<!-- 売れ筋と価格（試作） -->
+<section class="view" id="v-items" aria-labelledby="h-items">
+  <span class="badge">試作・架空のデータ（Rの商品別データが届いたら実データに置き換え）</span>
+  <div class="hero"><h1 id="h-items">—</h1><p>部門リーダー向け。売れ筋と粗利、価格を変えたときの見込みを部門ごとに見ます。</p></div>
+  <div class="ctl"><label for="it-div">部門 <select id="it-div"></select></label><label for="it-month">月 <select id="it-month"></select></label></div>
+  <div class="card" style="margin-bottom:16px"><h2>価格シミュレーション</h2><p class="note">売価を動かすと、1か月の販売数・粗利・部門売上の見込みが変わります。販売数の反応は部門ごとの目安なので、見込みは幅で出します。</p>
+    <div class="sim">
+      <div><div class="ctl"><label for="s-item">商品 <select id="s-item"></select></label><label for="s-price">売価（円） <input type="number" id="s-price" inputmode="numeric" style="width:7em"></label></div>
+        <input type="range" id="s-range" aria-label="売価の調整"><div class="fig" id="s-chart" style="height:230px"></div></div>
       <div id="s-out"></div>
     </div>
   </div>
-  <div class="grid2">
-    <div class="box"><h2>売れ筋</h2><p class="note">選んだ月の商品別。生鮮・惣菜の原価は推定値です。</p>
-      <div class="seg" id="r-sort"><button type="button" data-k="sales" aria-pressed="true">売上順</button><button type="button" data-k="gp" aria-pressed="false">粗利額順</button><button type="button" data-k="drop" aria-pressed="false">前年より落ちた順</button></div>
-      <div class="scroll"><table id="r-table"></table></div></div>
-    <div>
-      <div class="box"><h2>時間帯別の売上</h2><p class="note" id="h-note">基準日までの4週間の1日平均。</p>
-        <div class="key"><span><i></i>今年</span><span><i class="ly"></i>前年同曜日</span></div>
-        <div class="fig" id="h-chart" style="height:220px"></div></div>
-      <div class="box"><h2>北海道の他店との比較</h2>
-        <p class="sample">サンプル値です。実際は北海道経済産業局「北海道百貨店・スーパー販売動向」（前年比）、札幌市「生活関連商品小売価格調査」・総務省「小売物価統計」（価格）、有料のPOSデータサービス（売れ筋）から取り込みます。</p>
-        <div id="reg"></div></div>
+  <div class="card"><h2>売れ筋</h2><p class="note">選んだ月の商品別。生鮮・惣菜・ベーカリーの原価は推定です。</p>
+    <div class="ctl"><div class="seg" id="r-sort" role="group" aria-label="並べ方"><button type="button" data-k="s" aria-pressed="true">売上順</button><button type="button" data-k="gp" aria-pressed="false">粗利額順</button><button type="button" data-k="drop" aria-pressed="false">前年より落ちた順</button></div></div>
+    <div class="scroll"><table class="tb" id="r-table"></table></div></div>
+</section>
+
+<style>
+.drop{display:grid;place-items:center;text-align:center;min-height:150px;border:2px dashed var(--line);border-radius:12px;padding:18px;cursor:pointer;background:var(--bg)}
+.drop:hover{border-color:var(--acc)}
+.steps{margin:0;padding-left:1.4em}.steps li{margin:8px 0}
+</style>
+<!-- データ -->
+<section class="view" id="v-data" aria-labelledby="h-data">
+  <div class="hero"><h1 id="h-data">日報フォルダを選ぶだけで、全部の画面が最新になります</h1><p>ファイルはこのブラウザの中だけで読み込み・計算し、どこにも送りません。ページを開き直すとサンプルに戻ります。</p></div>
+  <div class="grid even">
+    <div class="card"><h2>日報フォルダを選ぶ</h2><p class="note">Rの日報と日別実績を保存しているフォルダを選ぶと、中のファイルをまとめて読み込みます。</p>
+      <button type="button" id="pick-folder" style="width:100%;min-height:56px">フォルダを選ぶ</button>
+      <input type="file" id="folder" webkitdirectory directory multiple style="position:absolute;width:1px;height:1px;opacity:0">
+      <p class="note" style="margin-top:14px">ファイルを個別に選ぶ場合</p>
+      <label class="drop" id="drop" for="files"><span><b>ここにファイルを置くか、クリックして選ぶ</b><br><span style="font-size:13px;color:var(--mute)">.xlsm .xlsx .xls .csv　複数まとめて可</span></span></label>
+      <input type="file" id="files" multiple accept=".xlsm,.xlsx,.xls,.csv" style="position:absolute;width:1px;height:1px;opacity:0">
+      <div id="log" role="status" style="margin-top:12px;font-size:14px"></div>
+      <button type="button" id="reset" style="margin-top:8px">サンプルに戻す</button>
+    </div>
+    <div class="card"><h2>毎日の使い方</h2>
+      <ol class="steps">
+        <li>Rから日報をダウンロードし、<b>日報フォルダ</b>に保存する（ファイル名はそのままで大丈夫です）</li>
+        <li>このページで「フォルダを選ぶ」から日報フォルダを選ぶ</li>
+        <li>いちばん新しい日の日報が開きます。過去の日は上の「日報の日付」で切り替えられます</li>
+      </ol>
+      <p class="note">今の日報と同じ数字にするには、当日分に加えて、前年の同じ曜日の日と前年の同じ日付の日報がフォルダにあることが必要です（今お使いの日報Excel .xlsm には3日分が入っているので、そのまま読めます）。前年分がない日は、Rのファイルの「前年」欄で比べます。</p>
+      <h2 style="margin-top:16px">読み込み済みのデータ</h2><div id="loaded" style="font-size:14px"></div>
     </div>
   </div>
 </section>
-
-<section class="view" id="v-import" aria-labelledby="h-import">
-  <h2 class="lead" id="h-import">POSデータを入れるだけで、全部の画面が更新されます</h2>
-  <p class="sub">ファイルはこのブラウザの中だけで計算し、外部には送りません。ページを開き直すとサンプルに戻ります。</p>
-  <div class="grid2">
-    <div class="box"><h2>CSVを読み込む</h2>
-      <label id="drop" for="file" style="display:grid;place-items:center;text-align:center;min-height:180px;border:2px dashed var(--ink);border-radius:6px;padding:20px;cursor:pointer;background:var(--soft)">
-        <span><b>ここにCSVを置くか、クリックして選ぶ</b><br><span style="font-size:14px;color:var(--mute)">複数ファイル可。種類は見出し行で自動判定します</span></span></label>
-      <input type="file" id="file" accept=".csv,text/csv" multiple style="position:absolute;width:1px;height:1px;opacity:0">
-      <div id="imp-log" role="status" style="margin-top:12px;font-size:14px"></div>
-      <button type="button" id="reset" style="margin-top:8px">サンプルデータに戻す</button>
-    </div>
-    <div class="box"><h2>読み込めるファイル</h2>
-      <div class="scroll"><table><thead><tr><th>種類</th><th>見出し行（この順・名前で）</th></tr></thead><tbody>
-        <tr><td>時間帯別（時報と同じ粒度）</td><td style="text-align:left">日付,時間帯,部門コード,部門名,売上,点数,客数,値引額</td></tr>
-        <tr><td>日別</td><td style="text-align:left">日付,部門コード,部門名,売上,点数,客数,値引額</td></tr>
-        <tr><td>店全体の日別</td><td style="text-align:left">日付,売上,点数,客数,天候メモ</td></tr>
-        <tr><td>商品別の月次</td><td style="text-align:left">月,部門コード,部門名,商品コード,商品名,売上,点数,原価,粗利,原価区分</td></tr>
-        <tr><td>月次損益</td><td style="text-align:left">月,期,売上,粗利,人件費,その他経費,ネットスーパーシステム費,家賃・減価償却,水道光熱費,経費合計,利益</td></tr>
-      </tbody></table></div>
-      <p class="note">Rから出るデータの形式が分かりしだい、そのまま読めるように合わせます。本番は、クライアント企業が持つ環境（Googleのサービスなど）に置き、Rから毎日自動で取り込む形を想定しています。</p>
-    </div>
-  </div>
-</section>
-
-</div></main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+</main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
+/* ========== 共通 ========== */
 const $ = s => document.querySelector(s);
-const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DU = s => Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10));
 const DS = t => new Date(t).toISOString().slice(0,10);
-const add = (s,n) => DS(DU(s)+n*864e5);
-const WD = '日月火水木金土';
-const jd = s => `${+s.slice(5,7)}月${+s.slice(8,10)}日（${WD[new Date(DU(s)).getUTCDay()]}）`;
-const fyStart = s => (+s.slice(5,7) >= 4 ? s.slice(0,4) : String(+s.slice(0,4)-1)) + '-04-01';
-const monthEnd = s => DS(Date.UTC(+s.slice(0,4), +s.slice(5,7), 0));
-const ok = r => isFinite(r) && r > 0;
-const pct = r => ok(r) ? `${r>=1?'+':'−'}${Math.abs((r-1)*100).toFixed(1)}%` : '—';
-const cls = r => !ok(r) ? '' : r < 1 ? 'r' : r < 1.01 ? 'y' : r < 1.025 ? 'g' : 'b';
-const st = r => `<span class="st ${cls(r)}">${pct(r)}</span>`;
-const man = v => (v<0?'−':'') + Math.round(Math.abs(v)/1e4).toLocaleString('ja-JP') + '万円';
-const money = v => Math.abs(v) >= 1e8 ? (v<0?'−':'') + (Math.abs(v)/1e8).toFixed(2) + '億円' : Math.abs(v) >= 1e5 ? man(v) : (v<0?'−':'') + Math.round(Math.abs(v)).toLocaleString('ja-JP') + '円';
+const add = (s,n) => DS(DU(s) + n*864e5);
+const lyDate = s => `${+s.slice(0,4)-1}${s.slice(4)}`;
+const WD = '日月火水木金土', wd = s => WD[new Date(DU(s)).getUTCDay()];
+const slash = s => s.replaceAll('-','/');
+const jd = s => `${+s.slice(5,7)}月${+s.slice(8,10)}日（${wd(s)}）`;
+const fyStart = s => (+s.slice(5,7) >= 2 ? s.slice(0,4) : String(+s.slice(0,4)-1)) + '-02-01';
+const K = v => Math.round(v).toLocaleString('ja-JP');
+const P = v => (Math.round(v*10)/10).toLocaleString('ja-JP', {minimumFractionDigits:1, maximumFractionDigits:1});
+const ex = v => String(Math.round(v*10)/10);
+const pc = (a, b) => (a === 0 || b === 0) ? 0 : a / b * 100;   // 日報Excelと同じ：どちらかが0なら0
+const man = v => { const r = Math.round(Math.abs(v)/1e4); return (v<0&&r?'−':'') + r.toLocaleString('ja-JP'); };   // 円 → 万円の数字
+const manK = v => { const r = Math.round(Math.abs(v)/10); return (v<0&&r?'−':'') + r.toLocaleString('ja-JP'); };  // 千円 → 万円の数字
+const oku = v => (v/1e8).toFixed(2);
 const yen = v => Math.round(v).toLocaleString('ja-JP') + '円';
-// 販売数の反応（価格が1%上がると販売数が何%減るか）の目安：中心と幅（仮定）
-const ELAS = {'01':[1.3,.4],'02':[1.2,.4],'03':[1.5,.5],'04':[1.2,.4],'05':[1.6,.5],'06':[1.8,.5],'07':[1.7,.5],'08':[1.4,.4],'09':[1.5,.5],'10':[1.1,.4],'11':[.8,.3]};
+// 比率（%）を「+2.1%」の色つき札に。基準100
+const dl = (r, lab='') => !isFinite(r) || r === 0 ? `<span class="dl na">${lab}—</span>` : `<span class="dl ${r>=100?'up':'dn'}">${lab}${r>=100?'+':'−'}${Math.abs(r-100).toFixed(1)}%</span>`;
+const sg = v => { const r = Math.round(v); return `${r>0?'+':r<0?'−':'±'}${Math.abs(r).toLocaleString('ja-JP')}`; };
 
-const S = {day:{}, tot:{}, store:{}, hourly:[], items:[], pl:{cols:[],rows:[]}, region:null, depts:[], dates:[], base:'', label:'サンプルデータ', sort:'sales'};
-
-function setDaily(rows, depts){
-  S.day = {}; S.tot = {};
-  for (const [d,c,s,q,k,x] of rows){ (S.day[d] ||= {})[c] = [+s,+q,+k,+x]; const t = (S.tot[d] ||= [0,0]); t[0]+= +s; t[1]+= +q; }
-  S.dates = Object.keys(S.day).sort();
-  if (depts) S.depts = depts;
+/* ========== 読み込み ========== */
+const C = {d:{s:4,b:5,ly:6,q:10,qly:11,c:14,cly:15}, m:{s:18,b:19,ly:20,q:24,qly:25,c:28,cly:29}, y:{s:32,b:33,ly:34,q:38,qly:39,c:42,cly:43}};
+const S = {reps:{}, weather:{}, hist:{}, concept:null, mode:'rank', sel:null, sort:'s', sample:true};
+function toDate(x){
+  if (x instanceof Date) return DS(Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()));
+  if (typeof x === 'number' && x > 30000 && x < 80000) return DS(Date.UTC(1899,11,30) + Math.round(x)*864e5);
+  if (typeof x === 'string'){ const m = x.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/); if (m) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`; }
+  return null;
 }
-const val = (d, code, i=0) => code ? (S.day[d]?.[code]?.[i] || 0) : (S.tot[d]?.[i] || 0);
-function sum(a, b, code, i=0){ let t = 0; for (let d=a; d<=b; d=add(d,1)) t += val(d, code, i); return t; }
-const hasLY = a => add(a,-364) >= S.dates[0];
-const cmp = (a, b, code, i=0) => hasLY(a) ? sum(a,b,code,i) / sum(add(a,-364), add(b,-364), code, i) : NaN;
-function forecast(code){
-  const b = S.base, m0 = b.slice(0,8)+'01', me = monthEnd(b);
-  const mtd = sum(m0,b,code), r = cmp(m0,b,code);
-  const rest = b < me ? sum(add(b,-363), add(me,-364), code) : 0;
-  const ly = hasLY(m0) ? sum(add(m0,-364), add(me,-364), code) : NaN;
-  const f = mtd + (ok(r) ? rest*r : 0);
-  return {f, ly, r: f/ly};
+function parseBook(wb, fname){
+  const got = [], dates = []; let weather = null;
+  for (const name of wb.SheetNames){
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], {header:1, raw:true, defval:null});
+    const m = String(rows[0]?.[0] ?? '').match(/対象日付.*?(\d{4})\/(\d{1,2})\/(\d{1,2})/);
+    if (m){
+      const date = `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+      const rep = {date, store:'', rows:new Map(), order:[], file:fname};
+      for (let i = 2; i < rows.length; i++){
+        const r = rows[i]; if (!r) continue;
+        const v = r.map(x => typeof x === 'number' ? x : (x==null || x==='' ? 0 : (+String(x).replace(/,/g,'') || 0)));
+        const code = r[2];
+        if ((code == null || code === '') && r[1]) { if (!rep.storeRow) { rep.storeRow = v; rep.store = String(r[1]); } continue; }
+        if (code == null || code === '') continue;
+        const c = String(code).trim().replace(/\.0+$/,'');
+        if (!/^\d+$/.test(c) || +c === 0) continue;
+        if (!rep.rows.has(c)) { rep.rows.set(c, {name:String(r[3] ?? ''), v}); rep.order.push(c); }
+      }
+      if (rep.storeRow) { S.reps[date] = rep; dates.push(date); got.push(`日報 ${slash(date)}`); }
+    } else if (name.includes('天気')){
+      const lines = []; for (let i = 5; i < Math.min(rows.length, 30); i++){ const t = rows[i]?.[10]; if (t != null && String(t).trim()) lines.push(String(t)); }
+      if (lines.length) weather = lines;
+    } else {
+      const r3 = rows[2] || [];
+      if (r3.filter(x => x === '日付').length >= 2 && r3.includes('売上実績')){
+        let n = 0;
+        for (let j = 0; j < r3.length; j++){
+          if (r3[j] !== '日付') continue;
+          const hasC = r3[j+4] === '客数';
+          for (let i = 3; i < rows.length; i++){
+            const r = rows[i]; if (!r) continue;
+            const d = toDate(r[j]), s = r[j+2];
+            if (!d || typeof s !== 'number') continue;
+            S.hist[d] = {s, c: hasC && typeof r[j+4] === 'number' ? r[j+4] : (S.hist[d]?.c ?? null)}; n++;
+          }
+        }
+        got.push(`日別実績（${Object.keys(S.hist).length.toLocaleString()}日分）`);
+      }
+    }
+  }
+  if (weather && dates.length) S.weather[dates.sort().pop()] = weather;
+  return got;
+}
+function mainDays(){
+  const all = Object.keys(S.reps).sort(), ly = new Set();
+  for (const d of all) { ly.add(add(d,-364)); ly.add(lyDate(d)); }
+  return all.filter(d => !ly.has(d) || d === all[all.length-1]);
 }
 
-/* ---------- 汎用の線グラフ ---------- */
-function lineChart(el, xs, series, o={}){
+/* ========== 日報の計算（日報Excelの「集計」シートと同じ式） ========== */
+function compute(D){
+  const T = S.reps[D]; if (!T) return null;
+  const W = S.reps[add(D,-364)], M = S.reps[lyDate(D)];
+  const g = (rep, code, i) => rep ? (code === '@store' ? (rep.storeRow?.[i] || 0) : (rep.rows.get(code)?.v[i] || 0)) : 0;
+  const lyv = (code, k, f) => { const src = k === 'd' ? W : M; return src ? g(src, code, C[k][f]) : g(T, code, C[k][f + 'ly']); };
+  const one = (code, dpt) => { const o = {};
+    for (const k of ['d','m','y']){ const c = C[k];
+      const b = (dpt && k !== 'y') ? null : g(T, code, c.b)/1000, s = g(T, code, c.s)/1000, ly = lyv(code, k, 's')/1000;
+      const q = g(T, code, c.q), qly = lyv(code, k, 'q'), cu = g(T, code, c.c), cly = lyv(code, k, 'c');
+      o[k] = {b, ly, s, p: pc(s, ly), diff: s-ly, yp: b == null ? null : pc(s, b), qly, q, qp: pc(q, qly), cly, c: cu, cp: pc(cu, cly)}; }
+    return o; };
+  const codes = T.order, groups = codes.filter(c => c.length === 1), divs = codes.filter(c => c.length === 2), dpts = codes.filter(c => c.length >= 3);
+  const rows = {}; for (const c of [...groups, ...divs]) rows[c] = one(c, false); for (const c of dpts) rows[c] = one(c, true);
+  const tot = {};
+  for (const k of ['d','m','y']){
+    const sum = f => groups.reduce((t, c) => t + rows[c][k][f], 0);
+    const b = sum('b'), ly = sum('ly'), s = sum('s'), q = sum('q'), qly = sum('qly');
+    const src = k === 'd' ? W : M, cu = g(T, '@store', C[k].c), cly = src ? g(src, '@store', C[k].c) : g(T, '@store', C[k].cly);
+    tot[k] = {b, ly, s, p: pc(s, ly), diff: s-ly, yp: pc(s, b), qly, q, qp: pc(q, qly), cly, c: cu, cp: pc(cu, cly)};
+  }
+  return {D, store:T.store, tot, rows, groups, divs, dpts, name: c => T.rows.get(c)?.name || '', hasW: !!W, hasM: !!M};
+}
+window.__nippo = {compute: d => compute(d), S};
+
+/* ========== グラフ（線） ========== */
+function nice(x){ const p = 10**Math.floor(Math.log10(x||1)), f = x/p; return (f<1.5?1:f<3.5?2:f<7.5?5:10)*p; }
+function lineChart(el, xs, series, o){
   const draw = () => {
     const W = el.clientWidth, H = el.clientHeight; if (!W) return;
-    const m = {l: o.left ?? 56, r: 16, t: 14, b: 28};
-    const all = series.flatMap(s => s.v.filter(v => v!=null));
-    let lo = o.zero ? Math.min(0, ...all) : Math.min(...all), hi = Math.max(...all);
-    if (o.zero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
-    const pad = (hi-lo)*.08 || 1; lo -= o.zero && lo===0 ? 0 : pad; hi += pad;
-    const X = i => m.l + (xs.length<2?0:i*(W-m.l-m.r)/(xs.length-1)), Y = v => m.t + (hi-v)*(H-m.t-m.b)/(hi-lo);
-    const ticks = []; const step = niceStep((hi-lo)/4); for (let v=Math.ceil(lo/step)*step; v<=hi; v+=step) ticks.push(v);
-    let g = ticks.map(v => `<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)" ${v===0&&o.zero?'stroke-width="1.5" stroke="var(--mute)"':''}/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${esc(o.fy ? o.fy(v) : v)}</text>`).join('');
-    const every = Math.max(1, Math.ceil(xs.length / (W<520 ? 4 : 8)));
-    g += xs.map((x,i) => i%every===0 ? `<text x="${X(i)}" y="${H-8}" text-anchor="middle">${esc(o.fx?o.fx(x):x)}</text>` : '').join('');
-    for (const s of series){
-      const pts = s.v.map((v,i) => v==null?null:[X(i),Y(v)]);
-      let p = '', on = false; pts.forEach(q => { if (!q) { on=false; return; } p += (on?'L':'M') + q[0].toFixed(1)+','+q[1].toFixed(1); on = true; });
-      g += `<path d="${p}" fill="none" stroke="${s.c}" stroke-width="${s.w||2}" ${s.dash?'stroke-dasharray="5 4"':''}/>`;
-    }
-    if (o.mark) { const [i,v] = o.mark; g += `<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="var(--ink)"/>`; }
-    g += `<line class="hl" x1="0" x2="0" y1="${m.t}" y2="${H-m.b}" stroke="var(--mute)" style="display:none"/>`;
-    el.innerHTML = `<svg role="img" aria-label="${esc(o.label||'')}">${g}</svg><div class="tip"></div>`;
+    const m = {l: o.left ?? 56, r: 14, t: 12, b: 26};
+    const all = series.flatMap(s => s.v.filter(v => v != null)); if (!all.length) { el.innerHTML = '<p class="note">データがありません。</p>'; return; }
+    let lo = Math.min(...all), hi = Math.max(...all); if (o.zero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+    const pad = (hi-lo)*.08 || 1; lo -= pad; hi += pad;
+    const X = i => m.l + (xs.length < 2 ? 0 : i*(W-m.l-m.r)/(xs.length-1)), Y = v => m.t + (hi-v)*(H-m.t-m.b)/(hi-lo);
+    const st = nice((hi-lo)/4); let g = '';
+    for (let v = Math.ceil(lo/st)*st; v <= hi; v += st) g += `<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${o.zero && Math.abs(v) < st/2 ? 'stroke-width="1.5" stroke="var(--ly)"' : ''}/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${esc(o.fy(v))}</text>`;
+    const ev = Math.max(1, Math.ceil(xs.length / (W < 520 ? 5 : 9)));
+    g += xs.map((x,i) => i % ev === 0 ? `<text x="${X(i)}" y="${H-7}" text-anchor="middle">${esc(o.fx(x))}</text>` : '').join('');
+    for (const s of series){ let p = '', on = false; s.v.forEach((v,i) => { if (v == null) { on = false; return; } p += (on?'L':'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1); on = true; });
+      g += `<path d="${p}" fill="none" stroke="${s.c}" stroke-width="${s.w||2}" stroke-linejoin="round" ${s.o?`stroke-opacity="${s.o}"`:''}/>`; }
+    if (o.mark) { const [i, v] = o.mark; if (v != null) g += `<circle cx="${X(i)}" cy="${Y(v)}" r="4.5" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/>`; }
+    g += `<line class="hl" y1="${m.t}" y2="${H-m.b}" stroke="var(--ly)" style="display:none"/>`;
+    el.innerHTML = `<svg role="img" aria-label="${esc(o.label)}">${g}</svg><div class="tip"></div>`;
     const svg = el.querySelector('svg'), tip = el.querySelector('.tip'), hl = el.querySelector('.hl');
-    svg.addEventListener('pointermove', e => {
-      const r = svg.getBoundingClientRect(), x = e.clientX - r.left;
-      const i = Math.max(0, Math.min(xs.length-1, Math.round((x-m.l)/((W-m.l-m.r)/Math.max(1,xs.length-1)))));
+    svg.addEventListener('pointermove', e => { const r = svg.getBoundingClientRect(); const i = Math.max(0, Math.min(xs.length-1, Math.round((e.clientX-r.left-m.l)/((W-m.l-m.r)/Math.max(1,xs.length-1)))));
       hl.setAttribute('x1', X(i)); hl.setAttribute('x2', X(i)); hl.style.display = '';
-      tip.textContent = (o.tx?o.tx(xs[i]):xs[i]) + '　' + series.map(s => `${s.n}: ${s.v[i]==null?'—':(o.ft?o.ft(s.v[i]):s.v[i])}`).join('　');
-      tip.style.display = 'block'; const tw = tip.offsetWidth; tip.style.left = Math.min(Math.max(0, X(i)-tw/2), W-tw) + 'px'; tip.style.top = '-8px';
-    });
+      tip.textContent = o.tx(xs[i]) + '　' + series.map(s => `${s.n} ${s.v[i]==null?'—':o.ft(s.v[i])}`).join('　'); tip.style.display = 'block';
+      const tw = tip.offsetWidth; tip.style.left = Math.min(Math.max(0, X(i)-tw/2), W-tw) + 'px'; });
     svg.addEventListener('pointerleave', () => { tip.style.display = 'none'; hl.style.display = 'none'; });
   };
   el._ro?.disconnect(); el._ro = new ResizeObserver(draw); el._ro.observe(el); draw();
 }
-function niceStep(x){ const p = 10**Math.floor(Math.log10(x||1)), f = x/p; return (f<1.5?1:f<3.5?2:f<7.5?5:10)*p; }
-
-/* ---------- 経営 ---------- */
-function renderKeiei(){
-  const b = S.base, ly = add(b,-364), lw = add(b,-7), m0 = b.slice(0,8)+'01', f0 = fyStart(b) < S.dates[0] ? S.dates[0] : fyStart(b);
-  const rD = val(b)/val(ly), rW = val(b)/val(lw), rM = cmp(m0,b), rF = cmp(f0,b);
-  $('#h-keiei').textContent = `${jd(b)}の売上は前年同曜日比 ${pct(rD)}。今期累計は ${pct(rF)}`;
-  const s0 = S.store[b], s1 = S.store[ly];
-  const cust = s0 && s1 ? `<div class="v num">${Math.round(s0.c).toLocaleString('ja-JP')}人</div><div class="c">前年同曜日比 ${st(s0.c/s1.c)}　客単価 ${yen(s0.s/s0.c)}（${pct((s0.s/s0.c)/(s1.s/s1.c))}）</div>` : `<div class="v">—</div><div class="c">店全体の客数データがありません</div>`;
-  const qty = val(b,null,1)/val(ly,null,1);
-  $('#k-tiles').innerHTML = `
-    <div class="tile"><h3>${esc(jd(b))}の売上</h3><div class="v num">${money(val(b))}</div><div class="c">前年同曜日比 ${st(rD)}　前週比 ${pct(rW)}</div></div>
-    <div class="tile"><h3>今月の累計</h3><div class="v num">${money(sum(m0,b))}</div><div class="c">前年比 ${st(rM)}</div></div>
-    <div class="tile"><h3>今期の累計（4月から）</h3><div class="v num">${money(sum(f0,b))}</div><div class="c">前年比 ${st(rF)}　1年目目標 +1.0%</div></div>
-    <div class="tile"><h3>客数・客単価</h3>${cust}</div>
-    <div class="tile"><h3>買上点数（値上げを除いた見方）</h3><div class="v num">${Math.round(val(b,null,1)).toLocaleString('ja-JP')}点</div><div class="c">前年同曜日比 ${st(qty)}</div></div>`;
-  const xs = []; for (let i=55; i>=0; i--) xs.push(add(b,-i));
-  lineChart($('#k-chart'), xs, [{n:'前年', v: xs.map(d => S.tot[add(d,-364)] ? val(add(d,-364)) : null), c:'var(--ly)'}, {n:'今年', v: xs.map(d => S.tot[d] ? val(d) : null), c:'var(--ink)', w:2.5}],
-    {label:'直近8週の日次売上と前年同曜日', fy: v => Math.round(v/1e4).toLocaleString()+'万', fx: d => `${+d.slice(5,7)}/${+d.slice(8,10)}`, tx: jd, ft: v => man(v), mark:[55, val(b)]});
-  const rows = S.depts.map(([c,n]) => ({c, n, d: val(b,c), rD: val(b,c)/val(ly,c), rW: val(b,c)/val(lw,c), rM: cmp(m0,b,c), rF: cmp(f0,b,c)}));
-  $('#k-table').innerHTML = `<thead><tr><th>部門</th><th>${esc(jd(b))}</th><th>前週同曜日比</th><th>前年同曜日比</th><th>今月累計 前年比</th><th>今期累計 前年比</th></tr></thead><tbody>` +
-    rows.map(r => `<tr><td>${esc(r.n)}</td><td class="num">${money(r.d)}</td><td class="num">${pct(r.rW)}</td><td>${st(r.rD)}</td><td>${st(r.rM)}</td><td>${st(r.rF)}</td></tr>`).join('') +
-    `<tr><td><b>店全体</b></td><td class="num"><b>${money(val(b))}</b></td><td class="num">${pct(rW)}</td><td>${st(rD)}</td><td>${st(rM)}</td><td>${st(rF)}</td></tr></tbody>`;
-  const w = rows.filter(r => ok(r.rF)).sort((a,b) => a.rF-b.rF).slice(0,4);
-  const lost = r => sum(add(f0,-364), add(b,-364), r.c) - sum(f0,b,r.c);
-  $('#k-watchlist').innerHTML = w.map(r => `<div style="display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)"><b>${esc(r.n)}</b><span style="height:12px;background:var(--${r.rF<1?'red':'grn'});width:${Math.min(100, Math.abs(r.rF-1)*600)}%;opacity:.75"></span>${st(r.rF)}</div><div style="font-size:13px;color:var(--mute);padding:2px 0 6px">前年同期より ${lost(r) > 0 ? man(lost(r)) + '少ない' : man(-lost(r)) + '多い'}</div>`).join('');
+// 部門の横棒（中央から左右）
+function dvRows(R, codes, click, compact){
+  const mx = Math.max(1, ...codes.map(c => Math.abs(R.rows[c].m.diff)));
+  const cls = compact ? ' cp' : '';
+  return `<div class="dv dvh${cls}"><span>部門</span><span style="text-align:center;white-space:nowrap">少ない ｜ 多い</span><span class="r">前年差</span>${compact?'':'<span class="r h">前%</span><span class="r h">予%</span>'}</div>` +
+    codes.map(c => { const x = R.rows[c].m, w = Math.abs(x.diff)/mx*50;
+      return `<div class="dv${cls}${click?' click':''}${c===S.sel&&click?' sel':''}" ${click?`data-c="${esc(c)}" role="button" tabindex="0"`:''}><span>${esc(R.name(c))}</span><span class="t"><i class="${x.diff<0?'m':''}" style="${x.diff<0?'right':'left'}:50%;width:${w}%"></i><b></b></span><span class="r ${x.diff<0?'neg':''}">${sg(x.diff)}</span>${compact?'':`<span class="r h">${P(x.p)}</span><span class="r h">${x.yp==null||x.yp===0?'—':P(x.yp)}</span>`}</div>`; }).join('');
 }
 
-/* ---------- 損益 ---------- */
+/* ========== ホーム ========== */
+function renderHome(){
+  const R = compute($('#day').value); if (!R) return noData('#h-home');
+  const t = R.tot;
+  $('#h-home').textContent = `${jd(R.D)}の売上は ${manK(t.d.s)}万円、前年同曜日比 ${t.d.p>=100?'+':'−'}${Math.abs(t.d.p-100).toFixed(1)}%`;
+  const ds = R.divs.filter(c => R.rows[c].m.s || R.rows[c].m.ly).slice().sort((a,b) => R.rows[a].m.diff - R.rows[b].m.diff);
+  const worst = ds[0];
+  $('#p-home').textContent = `今月の累計は前年比 ${P(t.m.p)}%、予算比 ${P(t.m.yp)}%。前年との差がいちばん大きいのは ${R.name(worst)}（${sg(R.rows[worst].m.diff)}千円）です。`;
+  const kpi = (h, v, unit, chips) => `<div class="card kpi"><h3>${h}</h3><div class="v num">${v}<small>${unit}</small></div><div class="s">${chips}</div></div>`;
+  $('#home-kpi').innerHTML =
+    kpi(`${jd(R.D)}`, manK(t.d.s), '万円', `${dl(t.d.p,'前年同曜日 ')} ${dl(t.d.yp,'予算 ')}`) +
+    kpi('今月の累計', manK(t.m.s), '万円', `${dl(t.m.p,'前年 ')} ${dl(t.m.yp,'予算 ')}`) +
+    kpi('今期の累計（2月から）', oku(t.y.s*1000), '億円', `${dl(t.y.p,'前年 ')} ${dl(t.y.yp,'予算 ')}`) +
+    kpi('客数・客単価（当日）', K(t.d.c), '人', `${dl(t.d.cp,'客数 ')} <span>客単価 ${yen(t.d.s*1000/(t.d.c||1))}</span>`);
+  const H = S.hist, end = S.hist[R.D] ? R.D : Object.keys(H).sort().pop();
+  if (end){ const xs = []; for (let i = 55; i >= 0; i--) xs.push(add(end, -i));
+    lineChart($('#home-chart'), xs, [{n:'前年', v: xs.map(d => H[add(d,-364)]?.s ?? null), c:'var(--ly)'}, {n:'今年', v: xs.map(d => H[d]?.s ?? null), c:'var(--acc)', w:2.5}],
+      {label:'直近8週の売上', fy: v => man(v)+'万', fx: d => `${+d.slice(5,7)}/${+d.slice(8,10)}`, tx: d => `${slash(d)}（${wd(d)}）`, ft: v => man(v)+'万円', mark:[55, H[end]?.s]}); }
+  else $('#home-chart').innerHTML = '<p class="note">日別実績を読み込むと表示されます。</p>';
+  const pick = [...ds.slice(0,5), ...ds.slice(-3).reverse()].filter((c,i,a) => a.indexOf(c) === i);
+  $('#home-dv').innerHTML = dvRows(R, pick, false, true);
+}
+function noData(h){ $(h).textContent = '日報データがありません。「日報フォルダ・取り込み」から読み込んでください。'; }
+
+/* ========== 日報 ========== */
+const td = (v, cls='') => `<td class="${cls}">${v}</td>`;
+const kd = v => td(K(v), v < -0.5 ? 'neg' : '');
+function rankTable(R, codes, label, tot){
+  const m0 = R.D.slice(0,8)+'01', sorted = codes.slice().sort((a,b) => R.rows[a].m.diff - R.rows[b].m.diff);
+  const row = (c, n, x, cls='') => `<tr class="${cls}">${td(esc(c),'c')}${td(esc(n),'n')}${td(K(x.ly))}${td(K(x.s))}${td(P(x.p))}${kd(x.diff)}${td(x.yp==null?'':P(x.yp))}${td(P(x.qp))}${td(P(x.cp))}</tr>`;
+  return `<div class="scroll"><table class="xl"><thead><tr><th></th><th></th><th colspan="7" style="text-align:left">月次　${slash(m0)}　～　${slash(R.D)}</th></tr>
+    <tr><th>${label}</th><th>${label}名称</th><th>売上前年</th><th>売上</th><th>前%</th><th>前差</th><th>予%</th><th>点数%</th><th>客数%</th></tr></thead><tbody>` +
+    (tot ? row('@@','店舗計',R.tot.m,'tot') : '') + sorted.map(c => row(c, R.name(c), R.rows[c].m)).join('') + '</tbody></table></div>';
+}
+function fullTable(R){
+  const m0 = R.D.slice(0,8)+'01', f0 = fyStart(R.D);
+  const blk = (k, dpt) => k === 'd'
+    ? (x => `${td(K(x.ly),'blk')}${td(K(x.s))}${td(P(x.p))}${dpt ? kd(x.diff) : td(P(x.yp ?? 0))}${td(K(x.q))}${td(P(x.qp))}${td(K(x.c))}${td(P(x.cp))}`)
+    : (x => `${td(K(x.ly),'blk')}${td(K(x.s))}${td(P(x.p))}${kd(x.diff)}${td(x.yp==null?'':P(x.yp))}${td(P(x.qp))}${td(P(x.cp))}`);
+  const head = (lab, dpt) => `<thead><tr><th colspan="2"></th><th colspan="8" class="blk">日次　${slash(R.D)}（${wd(R.D)}）</th><th colspan="7" class="blk">月次　${slash(m0)} ～ ${slash(R.D)}</th><th colspan="7" class="blk">年次　${slash(f0)} ～ ${slash(R.D)}</th></tr>
+    <tr><th>${lab}</th><th>${lab==='DIV'?'DIV名称':'名称'}</th><th class="blk">売上前年</th><th>売上</th><th>前%</th><th>${dpt?'前差':'予%'}</th><th>点数</th><th>前%</th><th>客数</th><th>前%</th>` +
+    `<th class="blk">売上前年</th><th>売上</th><th>前%</th><th>前差</th><th>予%</th><th>点数%</th><th>客数%</th>`.repeat(2) + '</tr></thead>';
+  const line = (c, n, o, dpt, cls='') => `<tr class="${cls}">${td(esc(c),'c')}${td(esc(n),'n')}${blk('d',dpt)(o.d)}${blk('m',dpt)(o.m)}${blk('y',dpt)(o.y)}</tr>`;
+  return `<div class="scroll"><table class="xl">${head('DIV', false)}<tbody>` + line('@@','店舗計',R.tot,false,'tot') +
+    R.groups.map(c => line(c, R.name(c), R.rows[c], false, 'grp')).join('') + R.divs.map(c => line(c, R.name(c), R.rows[c], false)).join('') + '</tbody></table></div>' +
+    `<div class="scroll pb"><table class="xl">${head('DPT', true)}<tbody>` + R.dpts.map(c => line(c, R.name(c), R.rows[c], true)).join('') + '</tbody></table></div>';
+}
+function msg(R){
+  const t = R.tot, w = S.weather[R.D] || [];
+  const lines = [`${slash(R.D)} ${wd(R.D)}`, `日次:${Math.round(t.d.s)}千円 (前曜${ex(t.d.p)}%)`, `月次:${Math.round(t.m.s)}千円 (前日${ex(t.m.p)}%)　前差${Math.round(t.m.diff)}千円`, `年次:${Math.round(t.y.s)}千円 (前日${ex(t.y.p)}%)　前差${Math.round(t.y.diff)}千円`];
+  return `<div class="msg">${lines.map(esc).join('\n')}${w.length ? '\n\n' + w.map(l => /雨|雪/.test(l) ? `<span class="r">${esc(l)}</span>` : esc(l)).join('\n') : ''}</div>`;
+}
+function renderNippo(){
+  const R = compute($('#day').value); if (!R) { noData('#h-nippo'); $('#report').innerHTML = ''; return; }
+  const t = R.tot;
+  $('#h-nippo').textContent = `${slash(R.D)}（${wd(R.D)}）の日報　月の前年差 ${sg(t.m.diff)}千円`;
+  $('#nippo-warn').innerHTML = (R.hasW && R.hasM) ? '' : `<div class="warn noprint">前年の${!R.hasW ? '同じ曜日の日（'+slash(add(R.D,-364))+'）' : ''}${!R.hasW && !R.hasM ? 'と' : ''}${!R.hasM ? '同じ日付（'+slash(lyDate(R.D))+'）' : ''}の日報がないため、Rのファイルの「前年」欄で比べています。今の日報と少しずれることがあります。</div>`;
+  $('#report').innerHTML = msg(R) + (S.mode === 'rank' ? rankTable(R, R.divs, 'DIV', true) + `<h3 style="margin:6px 0 8px;font-size:15px">細かい分類（DPT）</h3>` + rankTable(R, R.dpts, 'DPT', false) : fullTable(R));
+}
+
+/* ========== 部門 ========== */
+function renderBumon(){
+  const R = compute($('#day').value); if (!R) return noData('#h-bumon');
+  const ds = R.divs.filter(c => R.rows[c].m.s || R.rows[c].m.ly).slice().sort((a,b) => R.rows[a].m.diff - R.rows[b].m.diff);
+  const neg = ds.filter(c => R.rows[c].m.diff < 0);
+  $('#h-bumon').textContent = `${R.divs.length}部門のうち${neg.length}部門が前年を下回っています`;
+  if (!S.sel || !R.rows[S.sel]) S.sel = ds[0];
+  $('#dvbars').innerHTML = dvRows(R, ds, true);
+  const sel = S.sel, x = R.rows[sel].m, kids = R.dpts.filter(c => c.slice(0,2) === sel).sort((a,b) => R.rows[a].m.diff - R.rows[b].m.diff);
+  $('#dpt-title').textContent = `${R.name(sel)}の細かい分類`;
+  $('#dpt-note').innerHTML = `月の売上 ${K(x.s)}千円　${dl(x.p,'前年 ')} ${dl(x.yp,'予算 ')}`;
+  $('#dpt').innerHTML = `<table class="tb"><thead><tr><th>分類</th><th>当日</th><th>前年比</th><th>月の売上</th><th>前年比</th><th>前年差</th><th>年の前年差</th></tr></thead><tbody>` +
+    kids.map(c => { const o = R.rows[c]; return `<tr><td>${esc(R.name(c))}</td><td>${K(o.d.s)}</td><td>${o.d.p?P(o.d.p):'—'}</td><td>${K(o.m.s)}</td><td>${o.m.p?P(o.m.p):'—'}</td><td class="${o.m.diff<0?'neg':''}">${sg(o.m.diff)}</td><td class="${o.y.diff<0?'neg':''}">${sg(o.y.diff)}</td></tr>`; }).join('') + '</tbody></table><p class="note">単位は千円。</p>';
+  const ms = mainDays().map(d => compute(d)).filter(Boolean);
+  $('#days').innerHTML = `<table class="tb"><thead><tr><th>日付</th><th>当日の売上（千円）</th><th>前年同曜日比</th><th>月の累計</th><th>前年比</th><th>前年差</th><th>年の前年比</th></tr></thead><tbody>` +
+    ms.map(r => `<tr><td>${slash(r.D)}（${wd(r.D)}）</td><td>${K(r.tot.d.s)}</td><td>${P(r.tot.d.p)}</td><td>${K(r.tot.m.s)}</td><td>${P(r.tot.m.p)}</td><td class="${r.tot.m.diff<0?'neg':''}">${sg(r.tot.m.diff)}</td><td>${P(r.tot.y.p)}</td></tr>`).join('') + '</tbody></table>';
+}
+
+/* ========== 推移 ========== */
+function renderSuii(){
+  const H = S.hist, ds = Object.keys(H).sort();
+  if (!ds.length) { $('#h-suii').textContent = '日別実績が読み込まれていません'; return; }
+  const last = ds[ds.length-1], f0 = fyStart(last), m0 = last.slice(0,8)+'01';
+  const sum = (a, b, f='s') => { let t = 0; for (let d = a; d <= b; d = add(d,1)) { const x = H[d]; if (x && x[f] != null) t += x[f]; } return t; };
+  const r = (a, b) => b ? a/b*100 : NaN;
+  const fyS = sum(f0, last), fyL = sum(lyDate(f0), lyDate(last)), mS = sum(m0, last), mL = sum(lyDate(m0), lyDate(last)), cS = sum(m0, last, 'c'), cL = sum(lyDate(m0), lyDate(last), 'c');
+  $('#h-suii').textContent = `今期の売上は${slash(last)}までで ${oku(fyS)}億円、前年同期比 ${isFinite(r(fyS,fyL)) ? (r(fyS,fyL)>=100?'+':'−') + Math.abs(r(fyS,fyL)-100).toFixed(1) + '%' : '—'}`;
+  const kpi = (h, v, unit, chips) => `<div class="card kpi"><h3>${h}</h3><div class="v num">${v}<small>${unit}</small></div><div class="s">${chips}</div></div>`;
+  $('#suii-kpi').innerHTML = kpi(`${jd(last)}`, man(H[last].s), '万円', dl(r(H[last].s, H[add(last,-364)]?.s), '前年同曜日 ')) +
+    kpi('今月の累計', man(mS), '万円', dl(r(mS,mL), '前年 ')) + kpi('今期の累計（2月から）', oku(fyS), '億円', dl(r(fyS,fyL), '前年 ')) +
+    kpi('今月の客数・客単価', cS ? K(cS) : '—', '人', cS && cL ? `${dl(r(cS,cL),'客数 ')} ${dl(r(mS/cS, mL/cL), '客単価 ')}` : '客数のデータがありません');
+  const fy = +f0.slice(0,4), months = [2,3,4,5,6,7,8,9,10,11,12,1];
+  const mon = (y, k) => { const yy = k >= 2 ? y : y+1, a = `${yy}-${String(k).padStart(2,'0')}-01`, b = DS(Date.UTC(yy, k, 0)); if (b > last) return null; return sum(a, b); };
+  lineChart($('#suii-month'), months, [{n:'前々期', v: months.map(k => mon(fy-2,k)), c:'var(--ly)', o:.45}, {n:'前期', v: months.map(k => mon(fy-1,k)), c:'var(--ly)'}, {n:'今期', v: months.map(k => mon(fy,k)), c:'var(--acc)', w:2.6}],
+    {label:'月別の売上', left:62, fy: v => (v/1e8).toFixed(1)+'億', fx: k => k+'月', tx: k => k+'月', ft: v => man(v)+'万円'});
+  const first = ds[0] <= fyStart(ds[0]).slice(0,4)+'-02-07' ? +fyStart(ds[0]).slice(0,4) : +fyStart(ds[0]).slice(0,4)+1;
+  const fys = []; for (let y = first; y <= fy; y++) fys.push({y, t: sum(`${y}-02-01`, y === fy ? last : `${y+1}-01-31`)});
+  const mx = Math.max(...fys.map(x => x.t));
+  $('#fy-note').textContent = `2月〜翌1月の売上。右は前年比（今期は${slash(last)}までの前年同期比）。`;
+  $('#suii-fy').innerHTML = fys.map((x,i) => { const yo = x.y === fy ? r(fyS, fyL) : (i ? r(x.t, fys[i-1].t) : NaN);
+    return `<div class="fy${x.y===fy?' cur':''}"><span>${x.y}年度</span><span class="t"><i style="width:${x.t/mx*100}%"></i></span><span class="num" style="text-align:right">${oku(x.t)}億円</span><span style="text-align:right">${isFinite(yo) ? dl(yo) : ''}</span></div>`; }).join('');
+  $('#suii-table').innerHTML = `<table class="tb"><thead><tr><th>月</th><th>売上（万円）</th><th>前年比</th><th>客数</th><th>前年比</th><th>客単価</th><th>前年比</th></tr></thead><tbody>` +
+    months.map(k => { const yy = k >= 2 ? fy : fy+1, a = `${yy}-${String(k).padStart(2,'0')}-01`; if (a > last) return '';
+      const b0 = DS(Date.UTC(yy, k, 0)), b = b0 < last ? b0 : last, s = sum(a,b), sl = sum(lyDate(a), lyDate(b)), c = sum(a,b,'c'), cl = sum(lyDate(a), lyDate(b),'c');
+      return `<tr><td>${k}月${b<b0?'（'+(+b.slice(8))+'日まで）':''}</td><td>${man(s)}</td><td>${dl(r(s,sl))}</td><td>${c?K(c):'—'}</td><td>${c&&cl?dl(r(c,cl)):'—'}</td><td>${c?yen(s/c):'—'}</td><td>${c&&cl?dl(r(s/c,sl/cl)):'—'}</td></tr>`; }).join('') + '</tbody></table>';
+}
+
+/* ========== 損益（試作） ========== */
 function renderPL(){
-  const cols = S.pl.cols, rows = S.pl.rows; if (!rows.length) { $('#h-pl').textContent = '損益データがありません'; return; }
-  const by = Object.fromEntries(rows.map(r => [r[0], Object.fromEntries(cols.map((c,i) => [c, i? +r[i] : r[i]]))]));
-  const sel = $('#pl-month'); const months = rows.map(r => r[0]).sort();
-  if (!sel.options.length || sel.dataset.n != months.length) { sel.innerHTML = months.slice().reverse().map(m => `<option value="${esc(m)}">${esc(m.replace('-','年'))}月</option>`).join(''); sel.dataset.n = months.length; const okm = months.filter(m => m <= S.base.slice(0,7)); sel.value = okm.length ? okm[okm.length-1] : months[months.length-1]; }
-  const m = sel.value, lyM = (+m.slice(0,4)-1) + m.slice(4), cur = by[m], prv = by[lyM];
-  const fy = mm => +mm.slice(5) >= 4 ? +mm.slice(0,4) : +mm.slice(0,4)-1;
-  const cum = (y, upto) => { const o = {}; months.filter(x => fy(x)===y && x <= upto).forEach(x => cols.slice(1).forEach(c => o[c] = (o[c]||0) + by[x][c])); return o; };
-  const cc = cum(fy(m), m), cp = cum(fy(m)-1, lyM);
-  const lines = [['売上','売上'],['粗利','粗利'],['粗利率',null],['人件費','人件費'],['ネットスーパーシステム費','ネットスーパーシステム費'],['家賃・減価償却','家賃・減価償却'],['水道光熱費','水道光熱費'],['その他経費','その他経費'],['利益（当期純利益相当）','利益']];
+  const P0 = S.concept?.pl; if (!P0) return;
+  const cols = P0.cols, by = Object.fromEntries(P0.rows.map(r => [r[0], Object.fromEntries(cols.map((c,i) => [c, i ? +r[i] : r[i]]))]));
+  const months = P0.rows.map(r => r[0]).sort(), sel = $('#pl-month');
+  if (sel.dataset.n != months.length) { sel.innerHTML = months.slice().reverse().map(m => `<option value="${m}">${m.replace('-','年')}月</option>`).join(''); sel.dataset.n = months.length; }
+  const m = sel.value, lyM = `${+m.slice(0,4)-1}${m.slice(4)}`, cur = by[m], prv = by[lyM];
+  const fy = x => +x.slice(5) >= 2 ? +x.slice(0,4) : +x.slice(0,4)-1;
+  const cum = (y, upto) => { const o = {}; months.filter(x => fy(x) === y && x <= upto).forEach(x => cols.slice(1).forEach(c => o[c] = (o[c]||0) + by[x][c])); return o; };
+  const cc = cum(fy(m), m), cp = prv ? cum(fy(m)-1, lyM) : null;
+  $('#h-pl').textContent = `${+m.slice(5)}月までの今期利益は ${man(cc['利益'])}万円` + (cp ? `、前年同期より ${sg(Math.round((cc['利益']-cp['利益'])/1e4))}万円` : '');
+  const L = [['売上','売上'],['粗利','粗利'],['粗利率',null],['人件費','人件費'],['ネットスーパーシステム費','ネットスーパーシステム費'],['家賃・減価償却','家賃・減価償却'],['水道光熱費','水道光熱費'],['その他経費','その他経費'],['利益','利益']];
   const cell = (o, k) => !o ? '—' : k ? man(o[k]) : (o['粗利']/o['売上']*100).toFixed(1)+'%';
-  const diff = (a, b, k) => !a || !b ? '—' : k ? man(a[k]-b[k]) : (v => (v>0?'+':v<0?'−':'') + Math.abs(v).toFixed(1) + 'pt')(Math.round((a['粗利']/a['売上']-b['粗利']/b['売上'])*1000)/10);
-  $('#pl-table').innerHTML = `<thead><tr><th></th><th>${esc(m.slice(5))}月</th><th>前年同月</th><th>差</th><th>期累計</th><th>前年累計</th><th>差</th></tr></thead><tbody>` +
-    lines.map(([n,k]) => `<tr${k==='利益'?' style="font-weight:700"':''}><td>${n}</td><td class="num">${cell(cur,k)}</td><td class="num">${cell(prv,k)}</td><td class="num">${diff(cur,prv,k)}</td><td class="num">${cell(cc,k)}</td><td class="num">${prv?cell(cp,k):'—'}</td><td class="num">${prv?diff(cc,cp,k):'—'}</td></tr>`).join('') + '</tbody>';
-  const share = cc['利益'] < 0 ? cc['ネットスーパーシステム費'] / -cc['利益'] : 0;
-  $('#h-pl').textContent = `${m.replace('-','年')}月までの今期利益は ${man(cc['利益'])}` + (prv ? `、前年同期より ${man(cc['利益']-cp['利益'])}` : '') + (share ? `。ネットスーパー費はその${Math.round(share*100)}%` : '');
-  // 累計利益の歩み
-  const order = [4,5,6,7,8,9,10,11,12,1,2,3], y = fy(m);
-  const mm = (yy, k) => (k>=4?yy:yy+1) + '-' + String(k).padStart(2,'0');
-  const run = (yy, stop) => { let t = 0; return order.map(k => { const key = mm(yy,k); if (!by[key] || (stop && key > stop)) return null; t += by[key]['利益']; return t; }); };
-  const lyRun = run(y-1), curRun = run(y, m), lyTot = lyRun.filter(v=>v!=null).pop() ?? 0;
-  const target = -16.2e6, tg = lyRun.map((v,i) => v==null ? null : v + (target - lyTot)*(i+1)/12);
-  $('#pl-chart-note').textContent = `${y}年度。4月からの利益の積み上げ。目標ペースは今期を黒字化計画の1年目（−1,620万円）と仮定し、前期の歩みに差額を均等に足した線です。`;
-  const fin = curRun.map((v,i) => [v,i]).filter(p => p[0]!=null).pop();
-  lineChart($('#pl-chart'), order.map(k => k+'月'), [{n:'前期', v:lyRun, c:'var(--ly)'}, {n:'目標ペース', v:tg, c:'var(--blu)', dash:true}, {n:'今期', v:curRun, c:'var(--ink)', w:2.5}],
-    {label:'期の累計利益', zero:true, left:64, fy: v => Math.round(v/1e4).toLocaleString()+'万', ft: v => man(v), mark: fin ? [fin[1], fin[0]] : null});
-  // 部門別粗利
-  const gp = (mon) => { const o = {}; for (const r of S.items) if (r[0]===mon) { const x = (o[r[1]] ||= [0,0]); x[0]+= +r[4]; x[1]+= +r[4] - +r[6]; } return o; };
-  const g1 = gp(m), g0 = gp(lyM);
-  $('#pl-dept').innerHTML = `<thead><tr><th>部門</th><th>売上</th><th>粗利</th><th>粗利率</th><th>粗利 前年同月比</th></tr></thead><tbody>` +
-    S.depts.filter(([c]) => g1[c]).map(([c,n]) => `<tr><td>${esc(n)}</td><td class="num">${man(g1[c][0])}</td><td class="num">${man(g1[c][1])}</td><td class="num">${(g1[c][1]/g1[c][0]*100).toFixed(1)}%</td><td>${g0[c]?st(g1[c][1]/g0[c][1]):'—'}</td></tr>`).join('') + '</tbody>';
+  const diff = (a, b, k) => !a || !b ? '—' : k ? `<span class="${a[k]-b[k]<0?'neg':''}">${sg(Math.round((a[k]-b[k])/1e4))}</span>` : `${((a['粗利']/a['売上']-b['粗利']/b['売上'])*100).toFixed(1)}pt`;
+  $('#pl-table').innerHTML = `<thead><tr><th>万円</th><th>${+m.slice(5)}月</th><th>前年同月</th><th>差</th><th>期の累計</th><th>前年累計</th><th>差</th></tr></thead><tbody>` +
+    L.map(([n,k]) => `<tr class="${k==='利益'?'b':''}"><td>${n}</td><td>${cell(cur,k)}</td><td>${cell(prv,k)}</td><td>${diff(cur,prv,k)}</td><td>${cell(cc,k)}</td><td>${cp?cell(cp,k):'—'}</td><td>${cp?diff(cc,cp,k):'—'}</td></tr>`).join('') + '</tbody>';
+  const order = [2,3,4,5,6,7,8,9,10,11,12,1], y = fy(m), key = (yy, k) => (k >= 2 ? yy : yy+1) + '-' + String(k).padStart(2,'0');
+  const run = (yy, stop) => { let t = 0; return order.map(k => { const kk = key(yy,k); if (!by[kk] || (stop && kk > stop)) return null; t += by[kk]['利益']; return t; }); };
+  const cr = run(y, m), fin = cr.map((v,i) => [v,i]).filter(p => p[0] != null).pop();
+  lineChart($('#pl-chart'), order, [{n:'前期', v: run(y-1), c:'var(--ly)'}, {n:'今期', v: cr, c:'var(--acc)', w:2.6}],
+    {label:'期の累計利益', zero:true, left:62, fy: v => man(v)+'万', fx: k => k+'月', tx: k => k+'月まで', ft: v => man(v)+'万円', mark: fin ? [fin[1], fin[0]] : null});
 }
 
-/* ---------- 部門 ---------- */
-function itemStats(code, upto){
-  const ms = [...new Set(S.items.filter(r => r[1]===code && r[0] <= upto).map(r => r[0]))].sort().slice(-3);
-  const o = {};
-  for (const r of S.items) if (r[1]===code && ms.includes(r[0])) { const x = (o[r[2]] ||= {code:r[2], name:r[3], s:0, q:0, cost:0, cls:r[7]}); x.s += +r[4]; x.q += +r[5]; x.cost += +r[6]; }
+/* ========== 売れ筋と価格（試作） ========== */
+const ELAS = {'21':[1.5,.5],'22':[1.3,.4],'23':[1.2,.4],'24':[1.6,.5],'25':[1.8,.5],'26':[1.4,.4],'27':[1.2,.4],'28':[1.1,.4],'34':[1.5,.5],'35':[1.5,.5]};
+const DIVN = {'21':'ミート','22':'ベジタブル','23':'フィッシュ','24':'デイリー','25':'ドライ','26':'酒米','27':'デリカ','28':'インストアベーカリー','34':'日用品','35':'消耗品'};
+function itemStats(div, upto){
+  const I = S.concept.items, ms = [...new Set(I.filter(r => r[1] === div && r[0] <= upto).map(r => r[0]))].sort().slice(-3), o = {};
+  for (const r of I) if (r[1] === div && ms.includes(r[0])) { const x = (o[r[2]] ||= {code:r[2], name:r[3], s:0, q:0, cost:0, cls:r[7]}); x.s += r[4]; x.q += r[5]; x.cost += r[6]; }
   return {ms, list: Object.values(o).map(x => ({...x, p: x.s/x.q, c: x.cost/x.q, q0: x.q/ms.length}))};
 }
-function renderDept(){
-  const sel = $('#dsel');
-  if (!sel.options.length) sel.innerHTML = S.depts.filter(([c]) => c !== '12').map(([c,n]) => `<option value="${esc(c)}">${esc(n)}</option>`).join('');
-  const code = sel.value, name = S.depts.find(d => d[0]===code)?.[1] || '';
-  const months = [...new Set(S.items.map(r => r[0]))].sort();
-  const ms = $('#msel'); if (ms.dataset.n != months.length) { ms.innerHTML = months.slice().reverse().map(m => `<option value="${esc(m)}">${esc(m.replace('-','年'))}月</option>`).join(''); ms.dataset.n = months.length; const okm = months.filter(m => m < S.base.slice(0,7)); ms.value = okm.length ? okm[okm.length-1] : months[months.length-1]; }
-  const b = S.base, ly = add(b,-364), m0 = b.slice(0,8)+'01', f0 = fyStart(b) < S.dates[0] ? S.dates[0] : fyStart(b);
-  const fc = forecast(code), rF = cmp(f0,b,code);
-  $('#h-dept').textContent = `${name}：今月は ${man(fc.f)} の着地見込み（前年同期比 ${pct(fc.r)}）`;
-  $('#d-tiles').innerHTML = `
-    <div class="tile"><h3>${esc(jd(b))}の売上</h3><div class="v num">${money(val(b,code))}</div><div class="c">前年同曜日比 ${st(val(b,code)/val(ly,code))}</div></div>
-    <div class="tile"><h3>今月の累計</h3><div class="v num">${money(sum(m0,b,code))}</div><div class="c">前年比 ${st(cmp(m0,b,code))}</div></div>
-    <div class="tile"><h3>今月の着地見込み</h3><div class="v num">${money(fc.f)}</div><div class="c">${ok(fc.ly) ? '前年同期 ' + money(fc.ly) + '　' + st(fc.r) : '前年データがないため今月の実績のみ'}</div></div>
-    <div class="tile"><h3>今期の累計</h3><div class="v num">${money(sum(f0,b,code))}</div><div class="c">前年比 ${st(rF)}</div></div>`;
-  renderRank(code); renderHourly(code); renderRegion(code); renderSim(code, true);
+function divForecast(div){
+  // 部門の今月見込み：日報の月累計 × 店全体の前年の「月全体÷同じ日までの累計」
+  const R = compute($('#day').value); if (!R || !R.rows[div]) return null;
+  const mtd = R.rows[div].m.s * 1000, D = R.D, a = lyDate(D.slice(0,8)+'01'), b = lyDate(D), e = DS(Date.UTC(+D.slice(0,4)-1, +D.slice(5,7), 0));
+  let part = 0, full = 0; for (let d = a; d <= e; d = add(d,1)) { const s = S.hist[d]?.s || 0; full += s; if (d <= b) part += s; }
+  return part ? mtd * full / part : mtd;
 }
-function renderRank(code){
-  const m = $('#msel').value, lyM = (+m.slice(0,4)-1) + m.slice(4);
-  const cur = S.items.filter(r => r[1]===code && r[0]===m), prev = Object.fromEntries(S.items.filter(r => r[1]===code && r[0]===lyM).map(r => [r[2], +r[4]]));
-  let list = cur.map(r => ({n:r[3], s:+r[4], q:+r[5], gp:+r[4]-+r[6], cls:r[7], ry: prev[r[2]] ? +r[4]/prev[r[2]] : NaN}));
-  const k = S.sort; list.sort((a,b) => k==='gp' ? b.gp-a.gp : k==='drop' ? ((ok(a.ry)?a.ry:9)-(ok(b.ry)?b.ry:9)) : b.s-a.s);
-  $('#r-table').innerHTML = `<thead><tr><th>商品</th><th>売上</th><th>粗利</th><th>粗利率</th><th>平均売価</th><th>前年同月比</th></tr></thead><tbody>` +
-    list.map(r => `<tr><td>${esc(r.n)}</td><td class="num">${money(r.s)}</td><td class="num">${money(r.gp)}</td><td class="num">${(r.gp/r.s*100).toFixed(1)}%</td><td class="num">${yen(r.s/r.q)}</td><td>${st(r.ry)}</td></tr>`).join('') + '</tbody>';
+function renderItems(){
+  if (!S.concept) return;
+  const dsel = $('#it-div'); if (!dsel.options.length) dsel.innerHTML = Object.entries(DIVN).map(([c,n]) => `<option value="${c}">${n}</option>`).join('');
+  const months = [...new Set(S.concept.items.map(r => r[0]))].sort(), msel = $('#it-month');
+  if (msel.dataset.n != months.length) { msel.innerHTML = months.slice().reverse().map(m => `<option value="${m}">${m.replace('-','年')}月</option>`).join(''); msel.dataset.n = months.length; }
+  const div = dsel.value, m = msel.value, lyM = `${+m.slice(0,4)-1}${m.slice(4)}`;
+  const cur = S.concept.items.filter(r => r[1] === div && r[0] === m), prev = Object.fromEntries(S.concept.items.filter(r => r[1] === div && r[0] === lyM).map(r => [r[2], r[4]]));
+  let list = cur.map(r => ({n:r[3], s:r[4], q:r[5], gp:r[4]-r[6], ry: prev[r[2]] ? r[4]/prev[r[2]]*100 : NaN}));
+  const top = list.slice().sort((a,b) => b.gp-a.gp)[0];
+  $('#h-items').textContent = `${DIVN[div]}：${+m.slice(5)}月の粗利トップは「${top?.n ?? '—'}」`;
+  list.sort((a,b) => S.sort === 'gp' ? b.gp-a.gp : S.sort === 'drop' ? ((isFinite(a.ry)?a.ry:999)-(isFinite(b.ry)?b.ry:999)) : b.s-a.s);
+  $('#r-table').innerHTML = `<thead><tr><th>商品</th><th>売上（円）</th><th>粗利（円）</th><th>粗利率</th><th>平均売価</th><th>前年同月比</th></tr></thead><tbody>` +
+    list.map(r => `<tr><td>${esc(r.n)}</td><td>${K(r.s)}</td><td>${K(r.gp)}</td><td>${(r.gp/r.s*100).toFixed(1)}%</td><td>${yen(r.s/r.q)}</td><td>${dl(r.ry)}</td></tr>`).join('') + '</tbody>';
+  renderSim(true);
 }
-function renderHourly(code){
-  const b = S.base, a = add(b,-27), sums = {}, sumsL = {}, la = add(a,-364), lb = add(b,-364);
-  let days = new Set(), daysL = new Set();
-  for (const [d,h,c,s] of S.hourly) { if (c!==code) continue;
-    if (d>=a && d<=b) { sums[h] = (sums[h]||0) + +s; days.add(d); } else if (d>=la && d<=lb) { sumsL[h] = (sumsL[h]||0) + +s; daysL.add(d); } }
-  const hrs = [...new Set(Object.keys(sums).concat(Object.keys(sumsL)))].map(Number).sort((x,y)=>x-y);
-  if (!hrs.length || !days.size) { $('#h-chart').innerHTML = '<p class="note">この期間の時間帯データがありません（試作では直近8週分だけ入れています）。</p>'; return; }
-  $('#h-note').textContent = `${jd(a)}〜${jd(b)}の1日平均。`;
-  lineChart($('#h-chart'), hrs, [{n:'前年', v: hrs.map(h => daysL.size ? (sumsL[h]||0)/daysL.size : null), c:'var(--ly)'}, {n:'今年', v: hrs.map(h => (sums[h]||0)/days.size), c:'var(--ink)', w:2.5}],
-    {label:'時間帯別の売上', fx: h => h+'時', tx: h => h+'時台', fy: v => Math.round(v/1e4)+'万', ft: v => man(v)});
-}
-function renderRegion(code){
-  const R = S.region; if (!R) return;
-  const m = $('#msel').value, cat = R.deptCat[code];
-  const hk = R.hkYoy.find(r => r[0]===m && r[1]===cat);
-  const lyM = (+m.slice(0,4)-1) + m.slice(4);
-  const ms = (mon) => S.items.filter(r => r[1]===code && r[0]===mon).reduce((t,r) => t + +r[4], 0);
-  const own = ms(m)/ms(lyM);
-  const bar = (lab, r, c) => `<div style="display:grid;grid-template-columns:9em minmax(0,1fr) 4.5em;gap:8px;align-items:center;margin:4px 0"><span style="font-size:14px">${lab}</span><span style="position:relative;height:14px;background:var(--soft)"><span style="position:absolute;top:0;bottom:0;left:50%;${(r-1)>=0?'':'right:50%;left:auto;'}width:${Math.min(50, Math.abs(r-1)*500)}%;background:${c}"></span><span style="position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--mute)"></span></span><span class="num" style="text-align:right;font-size:14px">${pct(r)}</span></div>`;
-  let h = `<h3 style="font-size:15px;margin:8px 0 4px">${esc(m.replace('-','年'))}月の前年同月比</h3>` + bar('自店の'+esc(S.depts.find(d=>d[0]===code)[1]), own, 'var(--ink)') + (hk ? bar('北海道のスーパー（'+esc(cat)+'）', 1+hk[2], 'var(--ly)') : '<p class="note">この月の地域データがありません。</p>');
-  const st3 = itemStats(code, m), pmap = Object.fromEntries(R.prices);
-  const pr = st3.list.filter(x => pmap[x.code]);
-  if (pr.length) h += `<h3 style="font-size:15px;margin:14px 0 4px">売価と地域の平均価格</h3><div class="scroll"><table><thead><tr><th>商品</th><th>自店の平均売価</th><th>地域平均</th><th>差</th></tr></thead><tbody>` +
-    pr.map(x => { const d = x.p/pmap[x.code]-1; return `<tr><td>${esc(x.name)}</td><td class="num">${yen(x.p)}</td><td class="num">${yen(pmap[x.code])}</td><td class="num" style="color:var(--${d>0.03?'red':d<-0.03?'grn':'mute'})">${d>=0?'+':'−'}${Math.abs(d*100).toFixed(1)}%</td></tr>`; }).join('') + '</tbody></table></div>';
-  const ownRank = S.items.filter(r => r[1]===code && r[0]===m).sort((a,b) => b[4]-a[4]).map(r => r[3]);
-  const rk = R.rank[code] || [];
-  if (rk.length) h += `<h3 style="font-size:15px;margin:14px 0 4px">北海道の売れ筋と自店の順位</h3><ol style="margin:0;padding-left:1.4em">` +
-    rk.map(n => { const i = ownRank.indexOf(n); return `<li>${esc(n)}　<span style="color:var(--mute);font-size:14px">${i<0 ? '自店で取り扱いなし' : '自店 ' + (i+1) + '位'}</span></li>`; }).join('') + '</ol>';
-  $('#reg').innerHTML = h;
-}
-function renderSim(code, reset){
-  const st3 = itemStats(code, $('#msel').value); const list = st3.list.sort((a,b) => b.s-a.s);
-  const it = $('#s-item');
-  if (reset || !it.options.length) it.innerHTML = list.map(x => `<option value="${esc(x.code)}">${esc(x.name)}</option>`).join('');
-  const x = list.find(v => v.code === it.value) || list[0]; if (!x) { $('#s-out').innerHTML = '<p class="note">商品データがありません。</p>'; return; }
+function renderSim(reset){
+  const div = $('#it-div').value, st = itemStats(div, $('#it-month').value), list = st.list.sort((a,b) => b.s-a.s), it = $('#s-item');
+  if (reset) it.innerHTML = list.map(x => `<option value="${x.code}">${esc(x.name)}</option>`).join('');
+  const x = list.find(v => v.code === it.value) || list[0]; if (!x) return;
   const p0 = Math.round(x.p), rg = $('#s-range'), pi = $('#s-price');
   if (reset || rg.dataset.code !== x.code) { rg.min = Math.round(p0*.7); rg.max = Math.round(p0*1.3); rg.step = 1; rg.value = p0; pi.value = p0; rg.dataset.code = x.code; }
-  const p = Math.max(1, +pi.value || p0), [e, w] = ELAS[code] || [1.5,.5];
-  const q = el => x.q0 * (p/p0) ** (-el);
-  const qs = [q(e-w), q(e), q(e+w)].sort((a,b)=>a-b);
-  const gp0 = x.q0*(p0-x.c), s0 = x.q0*p0;
-  const gpR = qs.map(v => v*(p-x.c)), sR = qs.map(v => v*p);
-  const dS = [sR[0]-s0, sR[2]-s0].sort((a,b)=>a-b), dG = [gpR[0]-gp0, gpR[2]-gp0].sort((a,b)=>a-b);
-  const fc = forecast(code);
-  const big = v => `<span style="font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.02em;white-space:nowrap">${v}</span>`;
-  const rng = (a, b, f) => `${f(a)} 〜 ${f(b)}`;
-  const sg = v => (v>=0?'+':'') + money(v).replace(/^−/, '−');
-  $('#s-out').innerHTML = `
-    <div style="background:var(--soft);padding:16px;border-left:5px solid var(--hi)">
-      <div style="font-size:14px;color:var(--mute)">${esc(x.name)}を ${yen(p0)} → <b style="color:var(--ink)">${yen(p)}</b>（${pct(p/p0)}）にした場合、1か月あたり</div>
-      <div style="margin-top:10px">粗利の変化<br>${big(rng(dG[0], dG[1], sg))}</div>
-      <div style="margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;font-size:14px">
-        <div>予想販売数<br><b class="num">${Math.round(qs[0]).toLocaleString()}〜${Math.round(qs[2]).toLocaleString()}点</b><br><span style="color:var(--mute)">今 ${Math.round(x.q0).toLocaleString()}点</span></div>
-        <div>売上の変化<br><b class="num">${rng(dS[0], dS[1], sg)}</b></div>
-        <div>1点あたり原価<br><b class="num">${yen(x.c)}</b>${x.cls==='推定'?'<br><span style="color:var(--mute)">推定値</span>':''}</div>
-        <div>部門の今月見込み<br><b class="num">${money(fc.f + dS[0])}〜${money(fc.f + dS[1])}</b><br><span style="color:var(--mute)">今のまま ${money(fc.f)}</span></div>
-      </div>
-    </div>
-    <p class="note">基準は直近3か月（${esc(st3.ms.join('、'))}）の平均。販売数の反応は${esc(S.depts.find(d=>d[0]===code)[1])}の目安（価格1%で販売数${(e-w).toFixed(1)}〜${(e+w).toFixed(1)}%）で、特売や値引きの実績がたまると精度が上がります。部門の見込みは、価格変更を1か月続けた場合です。</p>`;
+  const p = Math.max(1, +pi.value || p0), [e, w] = ELAS[div];
+  const qs = [e-w, e, e+w].map(el => x.q0 * (p/p0) ** (-el)).sort((a,b) => a-b);
+  const gp0 = x.q0*(p0-x.c), s0 = x.q0*p0, dG = [qs[0]*(p-x.c)-gp0, qs[2]*(p-x.c)-gp0].sort((a,b)=>a-b), dS = [qs[0]*p-s0, qs[2]*p-s0].sort((a,b)=>a-b);
+  const fc = divForecast(div), rng = (a, b) => `${sg(a/1e4)}〜${sg(b/1e4)}万円`;
+  $('#s-out').innerHTML = `<div class="res"><div style="font-size:14px;color:var(--mute)">${esc(x.name)}を ${yen(p0)} → <b style="color:var(--ink)">${yen(p)}</b>（${p>=p0?'+':'−'}${Math.abs((p/p0-1)*100).toFixed(1)}%）にすると、1か月の粗利は</div>
+    <div class="big ${dG[1]<0?'neg':dG[0]>0?'pos':''}">${rng(dG[0], dG[1])}</div>
+    <dl><div><dt>予想販売数</dt><dd>${Math.round(qs[0]).toLocaleString()}〜${Math.round(qs[2]).toLocaleString()}点</dd><dt>今 ${Math.round(x.q0).toLocaleString()}点</dt></div>
+    <div><dt>売上の変化</dt><dd>${rng(dS[0], dS[1])}</dd></div>
+    <div><dt>1点あたり原価</dt><dd>${yen(x.c)}${x.cls==='推定'?'（推定）':''}</dd></div>
+    <div><dt>${DIVN[div]}の今月見込み</dt><dd>${fc ? `${man(fc+dS[0])}〜${man(fc+dS[1])}万円` : '—'}</dd>${fc ? `<dt>今のまま ${man(fc)}万円</dt>` : ''}</div></dl></div>
+    <p class="note" style="margin-top:10px">基準は直近3か月（${st.ms.map(z => +z.slice(5)+'月').join('・')}）の平均。販売数の反応は${DIVN[div]}の目安（価格1%で販売数${(e-w).toFixed(1)}〜${(e+w).toFixed(1)}%）。部門の見込みは、日報の月累計と店全体の前年の動きから出し、価格変更を1か月続けた場合です。</p>`;
   const ps = []; for (let v = Math.round(p0*.7); v <= Math.round(p0*1.3); v += Math.max(1, Math.round(p0*.02))) ps.push(v);
-  lineChart($('#s-chart'), ps, [{n:'1か月の粗利', v: ps.map(v => x.q0*(v/p0)**(-e)*(v-x.c)), c:'var(--ink)', w:2.5}],
-    {label:'売価ごとの粗利', left:64, fx: v => v+'円', tx: v => '売価 '+v+'円', fy: v => Math.abs(v)>=1e4 ? Math.round(v/1e4).toLocaleString()+'万' : Math.round(v).toLocaleString(), ft: v => money(v), mark: [ps.reduce((bi,v,i) => Math.abs(v-p) < Math.abs(ps[bi]-p) ? i : bi, 0), x.q0*(p/p0)**(-e)*(p-x.c)]});
+  const near = ps.reduce((bi,v,i) => Math.abs(v-p) < Math.abs(ps[bi]-p) ? i : bi, 0);
+  lineChart($('#s-chart'), ps, [{n:'1か月の粗利', v: ps.map(v => x.q0*(v/p0)**(-e)*(v-x.c)), c:'var(--acc)', w:2.6}],
+    {label:'売価ごとの粗利', left:58, fy: v => Math.abs(v)>=1e4 ? man(v)+'万' : K(v), fx: v => v+'円', tx: v => '売価 '+v+'円', ft: v => Math.abs(v)>=1e4 ? man(v)+'万円' : yen(v), mark:[near, x.q0*(ps[near]/p0)**(-e)*(ps[near]-x.c)]});
 }
 
-/* ---------- 画面の切り替え ---------- */
-const VIEWS = ['keiei','pl','dept','import'];
+/* ========== データ ========== */
+function renderData(){
+  const days = Object.keys(S.reps).sort(), hs = Object.keys(S.hist).sort();
+  $('#loaded').innerHTML = `<p>日報：${days.length ? days.length + '日分（' + days.map(d => slash(d)).slice(-6).join('、') + (days.length > 6 ? ' ほか' : '') + '）' : 'なし'}</p>` +
+    `<p>日別実績：${hs.length ? slash(hs[0]) + '〜' + slash(hs[hs.length-1]) + '（' + hs.length.toLocaleString() + '日）' : 'なし'}</p>` +
+    `<p>損益・売れ筋：${S.concept ? '試作の架空データ' : 'なし'}</p>`;
+}
+
+/* ========== 画面の切り替え ========== */
+const VIEWS = ['home','nippo','bumon','suii','pl','items','data'];
+const cur = () => VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+const RENDER = {home:renderHome, nippo:renderNippo, bumon:renderBumon, suii:renderSuii, pl:renderPL, items:renderItems, data:renderData};
 function show(){
-  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'keiei';
+  const v = cur();
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-'+v));
-  document.querySelectorAll('.tabs a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
-  render(v);
+  document.querySelectorAll('#nav a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+  try { RENDER[v](); } catch (e) { console.error(e); }
 }
-function render(v){
-  if (!S.dates.length) return;
-  try { ({keiei:renderKeiei, pl:renderPL, dept:renderDept, import:()=>{}})[v](); }
-  catch (err) { console.error(err); }
+function refreshDays(){
+  const days = mainDays(), sel = $('#day'), keep = sel.value;
+  sel.innerHTML = days.slice().reverse().map(d => `<option value="${d}">${slash(d)}（${wd(d)}）</option>`).join('');
+  sel.value = days.includes(keep) ? keep : days[days.length-1] || '';
 }
-const cur = () => VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'keiei';
-function setBase(d){ S.base = d; const bi = $('#base'); bi.min = S.dates[0]; bi.max = S.dates[S.dates.length-1]; bi.value = d; }
-function setLabel(t){ S.label = t; $('#src').textContent = t; }
-
+function status(){
+  const st = Object.values(S.reps)[0]?.store || '';
+  $('#chip').textContent = S.sample ? 'サンプル表示中（架空のデータ）' : '読み込んだデータを表示中' + (st ? '：' + st : '');
+  $('#chip').classList.toggle('sample', S.sample);
+  $('#foot').textContent = S.sample ? 'サンプルを表示しています。実際のデータは「日報フォルダ・取り込み」から。' : `日報 ${mainDays().length}日分を表示中`;
+}
 window.addEventListener('hashchange', show);
-$('#base').addEventListener('change', e => { const v = e.target.value; if (S.day[v]) { S.base = v; render(cur()); } else e.target.value = S.base; });
-$('#pl-month').addEventListener('change', () => render('pl'));
-$('#dsel').addEventListener('change', () => renderDept());
-$('#msel').addEventListener('change', () => { const c = $('#dsel').value; renderRank(c); renderRegion(c); renderSim(c, true); });
-$('#s-item').addEventListener('change', () => renderSim($('#dsel').value));
-$('#s-range').addEventListener('input', e => { $('#s-price').value = e.target.value; renderSim($('#dsel').value); });
-$('#s-price').addEventListener('input', e => { $('#s-range').value = e.target.value; renderSim($('#dsel').value); });
-$('#r-sort').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.sort = b.dataset.k; document.querySelectorAll('#r-sort button').forEach(x => x.setAttribute('aria-pressed', x===b)); renderRank($('#dsel').value); });
+$('#day').addEventListener('change', show);
+$('#mode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.mode = b.dataset.m; document.querySelectorAll('#mode button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderNippo(); });
+$('#print').addEventListener('click', () => { try { window.print(); } catch (e) {} });
+const pickDv = e => { const r = e.target.closest('.dv[data-c]'); if (r) { S.sel = r.dataset.c; renderBumon(); } };
+$('#dvbars').addEventListener('click', pickDv);
+$('#dvbars').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickDv(e); } });
+$('#pl-month').addEventListener('change', renderPL);
+$('#it-div').addEventListener('change', renderItems);
+$('#it-month').addEventListener('change', renderItems);
+$('#s-item').addEventListener('change', () => renderSim(false));
+$('#s-range').addEventListener('input', e => { $('#s-price').value = e.target.value; renderSim(false); });
+$('#s-price').addEventListener('input', e => { $('#s-range').value = e.target.value; renderSim(false); });
+$('#r-sort').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.sort = b.dataset.k; document.querySelectorAll('#r-sort button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderItems(); });
 
-/* ---------- 読み込み ---------- */
-async function loadSample(){
-  setLabel('サンプルデータを読み込み中…');
-  const names = ['daily','store','hourly','items','pl','region']; const got = {};
-  let n = 0;
-  await Promise.all(names.map(async k => { const r = await fetch('data/'+k+'.json'); got[k] = await r.json(); n++; setLabel(`サンプルデータを読み込み中… ${n}/${names.length}`); }));
-  setDaily(got.daily.rows, got.daily.depts);
-  S.store = Object.fromEntries(got.store.map(([d,s,q,c,w]) => [d, {s:+s, q:+q, c:+c, w}]));
-  S.hourly = got.hourly; S.items = got.items; S.pl = got.pl; S.region = got.region;
-  setBase(S.dates[S.dates.length-1]); setLabel('サンプルデータ表示中（実際の数字ではありません）');
-  $('#dsel').innerHTML = ''; show();
-}
-const KINDS = [
-  {k:'hourly', need:['日付','時間帯','部門コード','部門名','売上','点数','客数','値引額'], t:'時間帯別'},
-  {k:'store', need:['日付','売上','点数','客数'], not:['部門コード'], t:'店全体の日別'},
-  {k:'daily', need:['日付','部門コード','部門名','売上','点数','客数','値引額'], not:['時間帯'], t:'日別'},
-  {k:'items', need:['月','部門コード','部門名','商品コード','商品名','売上','点数','原価'], t:'商品別の月次'},
-  {k:'pl', need:['月','売上','粗利','人件費','その他経費','ネットスーパーシステム費','家賃・減価償却','水道光熱費','利益'], not:['部門コード'], t:'月次損益'}];
-function ingest(name, rows, fields){
-  const kind = KINDS.find(K => K.need.every(f => fields.includes(f)) && !(K.not||[]).some(f => fields.includes(f)));
-  if (!kind) return `${name}：見出し行が合わないため読み込めませんでした`;
-  const num = v => +String(v).replace(/[,円\s]/g,'') || 0;
-  const date = v => { const s = String(v).trim().replace(/\//g,'-'); const [y,m,d] = s.split('-'); return y && m && d ? `${y}-${m.padStart(2,'0')}-${d.padStart(2,'0')}` : ''; };
-  const code = v => String(v).trim().padStart(2,'0');
-  if (kind.k === 'hourly' || kind.k === 'daily'){
-    const agg = {}, names = {}, hr = [];
-    for (const r of rows){ const d = date(r['日付']); if (!d) continue; const c = code(r['部門コード']); names[c] = String(r['部門名']);
-      const key = d+'|'+c, a = (agg[key] ||= [d,c,0,0,0,0]); a[2]+=num(r['売上']); a[3]+=num(r['点数']); a[4]+=num(r['客数']); a[5]+=num(r['値引額']);
-      if (kind.k==='hourly') hr.push([d, num(r['時間帯']), c, num(r['売上'])]); }
-    setDaily(Object.values(agg), Object.entries(names).sort());
-    S.hourly = kind.k==='hourly' ? hr : [];
-    S.store = {}; $('#dsel').innerHTML = '';
-    setBase(S.dates[S.dates.length-1]);
-    return `${name}：${kind.t}データ ${rows.length.toLocaleString()}行（${S.dates[0]}〜${S.dates[S.dates.length-1]}、${S.depts.length}部門）`;
+async function readFiles(files){
+  const ok = files.filter(f => /\.(xlsm|xlsx|xls|csv)$/i.test(f.name) && !f.name.startsWith('~$'));
+  if (!ok.length) { $('#log').textContent = '読み込めるファイル（.xlsm .xlsx .xls .csv）がありませんでした。'; return; }
+  S.reps = {}; S.weather = {}; S.hist = {};
+  const log = []; let n = 0;
+  for (const f of ok){
+    $('#log').textContent = `読み込み中… ${++n}/${ok.length}　${f.name}`;
+    try { const wb = XLSX.read(await f.arrayBuffer(), {type:'array', cellDates:true}); const got = parseBook(wb, f.name); if (got.length) log.push(`${f.name}：${got.join('、')}`); }
+    catch (e) { console.error(e); log.push(`${f.name}：読み込めませんでした`); }
   }
-  if (kind.k === 'store'){ S.store = {}; for (const r of rows){ const d = date(r['日付']); if (d) S.store[d] = {s:num(r['売上']), q:num(r['点数']), c:num(r['客数']), w:String(r['天候メモ']||'')}; } return `${name}：店全体の日別データ ${rows.length.toLocaleString()}行`; }
-  if (kind.k === 'items'){ S.items = rows.filter(r => r['月']).map(r => [String(r['月']).slice(0,7).replace('/','-'), code(r['部門コード']), String(r['商品コード']), String(r['商品名']), num(r['売上']), num(r['点数']), num(r['原価']), String(r['原価区分']||'')]); $('#msel').dataset.n = ''; return `${name}：商品別データ ${S.items.length.toLocaleString()}行`; }
-  if (kind.k === 'pl'){ const cols = ['月','売上','粗利','人件費','ネットスーパーシステム費','家賃・減価償却','水道光熱費','その他経費','利益']; S.pl = {cols, rows: rows.filter(r => r['月']).map(r => cols.map((c,i) => i ? num(r[c]) : String(r[c]).slice(0,7).replace('/','-')))}; $('#pl-month').innerHTML = ''; return `${name}：月次損益 ${S.pl.rows.length}か月分`; }
+  if (!Object.keys(S.reps).length && !Object.keys(S.hist).length) { $('#log').innerHTML = '日報も日別実績も見つからなかったため、サンプルに戻します。'; return loadSample(); }
+  $('#log').innerHTML = `<b>${ok.length}ファイルを読み込みました。</b>` + (log.length > 8 ? `<div>${esc(log.slice(0,8).join(' / '))} ほか${log.length-8}件</div>` : log.map(l => `<div>${esc(l)}</div>`).join(''));
+  S.sample = false; S.sel = null; refreshDays(); status(); show();
 }
-function readFiles(files){
-  const log = $('#imp-log'); const msgs = []; let left = files.length; if (!left) return;
-  log.textContent = '読み込み中…';
-  for (const f of files) Papa.parse(f, {header:true, skipEmptyLines:true, complete: res => {
-    msgs.push(ingest(f.name, res.data, res.meta.fields || []));
-    if (--left === 0) { log.innerHTML = msgs.map(m => `<div>${esc(m)}</div>`).join(''); setLabel('読み込んだデータを表示中：' + [...files].map(x => x.name).join('、') + '（読み込んでいない種類はサンプルのまま）'); render(cur()); }
-  }, error: () => { msgs.push(f.name + '：読み込めませんでした'); if (--left === 0) log.innerHTML = msgs.map(m => `<div>${esc(m)}</div>`).join(''); }});
+async function loadSample(){
+  S.reps = {}; S.weather = {}; S.hist = {};
+  for (const n of ['sample_nippo.xlsx','sample_daily.xlsx']) parseBook(XLSX.read(await (await fetch('data/' + n)).arrayBuffer(), {type:'array', cellDates:true}), n);
+  S.sample = true; S.sel = null; refreshDays(); status(); show();
 }
-$('#file').addEventListener('change', e => readFiles([...e.target.files]));
+$('#pick-folder').addEventListener('click', () => $('#folder').click());
+$('#folder').addEventListener('change', e => readFiles([...e.target.files]));
+$('#files').addEventListener('change', e => readFiles([...e.target.files]));
 const drop = $('#drop');
-drop.addEventListener('dragover', e => { e.preventDefault(); drop.style.background = 'var(--plane)'; });
-drop.addEventListener('dragleave', () => drop.style.background = 'var(--soft)');
-drop.addEventListener('drop', e => { e.preventDefault(); drop.style.background = 'var(--soft)'; readFiles([...e.dataTransfer.files].filter(f => /\.csv$/i.test(f.name))); });
-$('#reset').addEventListener('click', () => { $('#imp-log').textContent = ''; $('#pl-month').innerHTML = ''; $('#msel').dataset.n = ''; loadSample(); });
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.style.borderColor = 'var(--acc)'; });
+drop.addEventListener('dragleave', () => drop.style.borderColor = '');
+drop.addEventListener('drop', e => { e.preventDefault(); drop.style.borderColor = ''; readFiles([...e.dataTransfer.files]); });
+$('#reset').addEventListener('click', () => { $('#log').textContent = ''; loadSample(); });
 
-loadSample().catch(err => { console.error(err); setLabel('データを読み込めませんでした。ページを開き直してください。'); });
+(async () => {
+  if (typeof XLSX === 'undefined') { $('#chip').textContent = 'Excelを読む部品を読み込めませんでした。開き直してください。'; return; }
+  try { S.concept = await (await fetch('data/concept.json')).json(); } catch (e) { console.error(e); }
+  try { await loadSample(); } catch (e) { console.error(e); $('#chip').textContent = 'サンプルを読み込めませんでした'; }
+})();
 }
 </script>
 </body>
