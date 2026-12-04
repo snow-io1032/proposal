@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>採用業務のAI活用 ご提案書 | AISupports</title>
+<meta name="description" content="株式会社リクルーティング・ノーツ・コミュニケーションズ様へのご提案。申込書・契約書、応募者対応、選考フローをAIで軽くする進め方をご提案します。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#faf7f1; --paper:#fffdf9; --ink:#141310; --sub:#5c574d;
+    --gold:#b8862e; --gold-soft:#e9dcc0; --line:#e5ddcb; --card:#ffffff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--cream);color:var(--ink);font-family:"Noto Sans JP",sans-serif;line-height:1.85;font-size:15.5px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px}
+  /* header */
+  header{border-bottom:1px solid var(--line);background:var(--cream)}
+  .header-in{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+  .brand{font-weight:900;letter-spacing:.14em;font-size:15px}
+  .brand span{color:var(--gold)}
+  .doc-label{font-size:12px;letter-spacing:.22em;color:var(--sub);border:1px solid var(--line);padding:5px 14px;border-radius:999px;background:var(--paper)}
+  /* hero */
+  .hero{padding:84px 0 64px;text-align:left}
+  .hero .to{font-size:13px;letter-spacing:.18em;color:var(--gold);font-weight:700;margin-bottom:22px}
+  .hero h1{font-family:"Zen Old Mincho",serif;font-weight:900;font-size:clamp(34px,6vw,54px);line-height:1.35;letter-spacing:.02em}
+  .hero h1 em{font-style:normal;color:var(--gold)}
+  .hero p.lead{margin-top:26px;font-size:16.5px;color:var(--sub);max-width:620px}
+  .hero .meta{margin-top:38px;display:flex;gap:28px;flex-wrap:wrap;font-size:13px;color:var(--sub)}
+  .hero .meta b{color:var(--ink);font-weight:700}
+  .rule{height:3px;background:var(--ink);width:64px;margin:0 0 8px}
+  /* sections */
+  section{padding:56px 0;border-top:1px solid var(--line)}
+  .sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:30px}
+  .sec-no{font-family:"Zen Old Mincho",serif;font-size:15px;color:var(--gold);font-weight:900;letter-spacing:.1em}
+  h2{font-size:clamp(21px,3.4vw,27px);font-weight:900;letter-spacing:.03em}
+  .sec-lead{color:var(--sub);max-width:660px;margin-bottom:28px}
+  /* cards */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 22px}
+  .card .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--gold);border:1px solid var(--gold-soft);background:#fbf6ea;border-radius:999px;padding:3px 11px;margin-bottom:14px}
+  .card h3{font-size:16.5px;font-weight:900;margin-bottom:10px;line-height:1.55}
+  .card p{font-size:13.5px;color:var(--sub);line-height:1.8}
+  .card ul{list-style:none;margin-top:12px}
+  .card ul li{font-size:13.5px;padding:5px 0 5px 18px;position:relative;border-top:1px dashed var(--line)}
+  .card ul li::before{content:"";position:absolute;left:2px;top:14px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .step{background:var(--ink);color:#f5f1e8;border-radius:14px;padding:28px 24px}
+  .step .when{font-size:11.5px;letter-spacing:.16em;color:var(--gold-soft);font-weight:700}
+  .step h3{font-size:17px;font-weight:900;margin:10px 0 10px;color:#fff}
+  .step p{font-size:13.5px;color:#cfc9ba;line-height:1.8}
+  /* note box */
+  .note{background:var(--paper);border:1px solid var(--gold-soft);border-left:4px solid var(--gold);border-radius:10px;padding:24px 26px}
+  .note h3{font-size:15.5px;font-weight:900;margin-bottom:8px}
+  .note p{font-size:14px;color:var(--sub)}
+  /* why */
+  .why{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .why .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .why .item h3{font-size:15.5px;font-weight:900;margin-bottom:8px}
+  .why .item p{font-size:13.5px;color:var(--sub)}
+  .why .item b{color:var(--ink)}
+  /* footer */
+  footer{background:var(--ink);color:#efe9db;padding:56px 0 44px;margin-top:8px}
+  footer .f-brand{font-weight:900;letter-spacing:.14em;font-size:16px;color:#fff}
+  footer .f-brand span{color:var(--gold)}
+  footer p{font-size:13.5px;color:#bdb5a4;margin-top:12px}
+  footer a{color:#efe9db;text-decoration:none;border-bottom:1px solid var(--gold)}
+  .cta{display:inline-block;margin-top:22px;background:var(--gold);color:#fff;font-weight:700;font-size:14px;padding:13px 30px;border-radius:999px;text-decoration:none;border:none}
+  .small{font-size:12px;color:#8f887a;margin-top:26px}
+  @media(max-width:720px){
+    .cards,.steps,.why{grid-template-columns:1fr}
+    .hero{padding:56px 0 44px}
+    section{padding:44px 0}
+  }
+  @media print{
+    body{background:#fff}
+    .cta{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-in">
+    <div class="brand">AI<span>SUPPORTS</span></div>
+    <div class="doc-label">ご 提 案 書</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="to">株式会社リクルーティング・ノーツ・コミュニケーションズ 様</div>
+    <div class="rule"></div>
+    <h1>採用業務を、<em>AI</em>で軽くする。<br>人は、見極めに集中する。</h1>
+    <p class="lead">申込書・契約書の作成、応募者への対応、書類選考と日程調整。採用支援の現場にある「繰り返しの作業」をAIに任せ、担当者が候補者と向き合う時間を取り戻すためのご提案です。</p>
+    <div class="meta">
+      <div>提案者　<b>AISupports（MLMAgency）林 毅</b></div>
+      <div>日付　<b>2026年12月</b></div>
+    </div>
+  </div>
+
+  <section>
+    <div class="sec-head"><div class="sec-no">01</div><h2>ご相談の背景</h2></div>
+    <p class="sec-lead">御社の業務は、求人広告の活用支援、採用代行、外国人材の採用支援と幅広く、いずれも「正確さが求められる定型作業」と「人にしかできない判断」が混ざっています。AI化の狙いは、定型作業の側を仕組みに移し、判断の側に時間を寄せることです。</p>
+    <div class="cards">
+      <div class="card">
+        <span class="tag">広告代理業務</span>
+        <h3>申込書・契約書と、原稿作成</h3>
+        <p>書類の作成・回収と、求人原稿づくり・写真加工など、工程の多い制作業務。</p>
+      </div>
+      <div class="card">
+        <span class="tag">人材派遣業務</span>
+        <h3>応募者からの問い合わせ対応</h3>
+        <p>LINEやメールでの質問対応、仕事の詳細説明。件数が増えるほど担当者の時間を圧迫します。</p>
+      </div>
+      <div class="card">
+        <span class="tag">採用代行業務</span>
+        <h3>書類選考と面接への誘導</h3>
+        <p>応募受付、書類選考、面接日時の決定まで。スピードが応募者の離脱を左右します。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-no">02</div><h2>ご提案する3つの仕組み</h2></div>
+    <div class="cards">
+      <div class="card">
+        <span class="tag">仕組み 1</span>
+        <h3>書類と原稿の下書き自動化</h3>
+        <p>入力項目から申込書・契約書の下書きを自動生成し、人は確認と送付に集中。求人原稿も、過去の実績原稿をもとにドラフトを作成します。</p>
+        <ul>
+          <li>申込書・契約書の下書き生成と回収リマインド</li>
+          <li>求人原稿のドラフト作成</li>
+          <li>写真加工など制作工程の手順標準化</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag">仕組み 2</span>
+        <h3>応募者対応の一次対応</h3>
+        <p>LINE・メールの定型的な質問にはAIが下書きを用意し、担当者は承認して送るだけに。外国人材の応募には多言語での対応も可能です。</p>
+        <ul>
+          <li>よくある質問への回答ドラフト自動作成</li>
+          <li>仕事の詳細説明の自動案内</li>
+          <li>外国人材向けの多言語対応</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag">仕組み 3</span>
+        <h3>選考フローの半自動化</h3>
+        <p>応募受付から書類選考の補助、面接日程の調整までを一続きの流れに。選考の判断そのものは、必ず人が行う設計にします。</p>
+        <ul>
+          <li>応募受付と書類の整理・要約</li>
+          <li>評価観点に沿った選考補助レポート</li>
+          <li>面接日程の自動調整と誘導文の作成</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-no">03</div><h2>進め方 ― 小さく始めて、数字で判断</h2></div>
+    <div class="steps">
+      <div class="step">
+        <div class="when">STEP 1 ／ 情報交換</div>
+        <h3>業務の棚卸し</h3>
+        <p>3時間程度の情報交換で、現行業務の流れと工数を整理。AI化できる業務と、効果の見込みを一緒に選びます。</p>
+      </div>
+      <div class="step">
+        <div class="when">STEP 2 ／ 初月</div>
+        <h3>1業務で試験導入</h3>
+        <p>効果の出やすい業務を1つ選び、小さく試します。導入前後の工数を数字で比べ、続けるかどうかを判断します。</p>
+      </div>
+      <div class="step">
+        <div class="when">STEP 3 ／ 2ヶ月目〜</div>
+        <h3>広げて、社内に残す</h3>
+        <p>他の業務へ展開。手順書とプロンプトはすべて文書でお渡しし、御社だけで回し続けられる形にします。</p>
+      </div>
+    </div>
+    <div style="height:16px"></div>
+    <div class="note">
+      <h3>発展例：AIによる一次面接</h3>
+      <p>最新のリアルタイム音声AIを使えば、候補者の都合のよい時間に一次面接を行い、評価レポートを自動で作成することも可能になってきました。表情や話し方といった非言語の情報も補助的に記録できます。ただし、合否の判定は必ず人が行うこと、候補者への事前説明と同意を徹底することが前提です。まずは定型業務の効率化で実績を作り、その先の選択肢としてご検討いただけます。</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-no">04</div><h2>AISupportsの進め方</h2></div>
+    <div class="why">
+      <div class="item">
+        <h3>すべて文書でお渡しします</h3>
+        <p>対応の記録、設定、AIとのやり取りはすべてMarkdown形式で納品します。特定の業者に依存せず、<b>御社の中で使い続けられる</b>ことが前提です。</p>
+      </div>
+      <div class="item">
+        <h3>支援実績</h3>
+        <p>年商50億規模の小売企業にて全社AI基盤の構築を1年半継続支援し、<b>月80時間の業務削減</b>を実現。信用金庫の外部IT・DXアドバイザー、Google AI Professional認定。</p>
+      </div>
+      <div class="item">
+        <h3>削減と売上の2軸で考えます</h3>
+        <p>業務時間と固定費の削減、そして対応スピード向上による応募件数・成約への貢献。<b>効果は数字で報告</b>します。</p>
+      </div>
+      <div class="item">
+        <h3>教えることを仕事にしています</h3>
+        <p>作って終わりではなく、担当者の方が自分で使い、直せるようになるところまで伴走します。</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="f-brand">AI<span>SUPPORTS</span></div>
+    <p>まずは情報交換の場で、御社の業務の流れをお聞かせください。<br>
+    AISupports（MLMAgency）代表　林 毅（Hayashi Tsuyoshi）</p>
+    <a class="cta" href="https://aisupports.cc">aisupports.cc を見る</a>
+    <p>お問い合わせ： <a href="mailto:hello@aisupports.cc">hello@aisupports.cc</a> ／ <a href="https://aisupports.cc">https://aisupports.cc</a></p>
+    <p class="small">本提案書は、面談および募集内容をもとに作成したものです。効果の数値は、試験導入の際に実測してご報告します。</p>
+  </div>
+</footer>
+
+</body>
+</html>
