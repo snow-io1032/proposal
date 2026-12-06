@@ -3,187 +3,343 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>保有銘柄 短信モニター（試作デモ）</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f4f5f3; --surface:#ffffff; --surface2:#eef1ee; --ink:#17211c; --muted:#5b6b62; --line:#dde3dd;
-  --navy:#132a3a; --teal:#0d7a67; --teal-soft:#e2f2ed; --amber:#9a6a12; --amber-soft:#fdf0d3; --red:#b42318; --red-soft:#fdecea; --green:#137547; --green-soft:#e6f4ea;
-  --radius:14px;
-}
-@media (prefers-color-scheme: dark){
-  :root{ --bg:#0e1512; --surface:#16211c; --surface2:#1d2c25; --ink:#e8efe a; --ink:#e9f0eb; --muted:#9db0a6; --line:#2a3a32; --navy:#dbeafe; --teal:#3ec6ab; --teal-soft:#12352e; --amber:#e8b84b; --amber-soft:#3a2f12; --red:#ff8a7a; --red-soft:#3d1a16; --green:#5fd68f; --green-soft:#143324; }
+  --bg:#f5f6f8; --surface:#ffffff; --surface2:#f0f2f5; --ink:#1b2430; --ink2:#3a4656; --muted:#667085; --line:#e1e5ea; --line2:#cfd5dd;
+  --navy:#0f2742; --navy2:#173a5e; --accent:#1d5a8e; --accent-soft:#e8f0f8;
+  --green:#127a4a; --green-soft:#e7f4ed; --green-line:#9fd3b6;
+  --red:#b42318;   --red-soft:#fdeceb;   --red-line:#f1aaa3;
+  --amber:#8a5a00; --amber-soft:#fdf3dc; --amber-line:#e9c77a;
+  --radius:10px;
+  --shadow:0 1px 2px rgba(16,24,40,.05);
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","YuGothic","Meiryo","Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:"Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
-a{color:var(--teal)}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px 64px}
-button,[role="button"],select,input{min-height:40px}
-button{cursor:pointer;font-family:inherit}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased}
+.num,.stat b,table td,.metric b,.kv strong{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+button,select,input{font-family:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-/* Hero */
-.hero{background:var(--navy);color:#eef6f2;margin:0 -20px;padding:34px 20px 28px}
-@media(prefers-color-scheme:dark){.hero{background:#0a1f2e}}
-.hero-inner{max-width:1120px;margin:0 auto}
-.hero .kicker{font-size:12px;letter-spacing:.14em;font-weight:700;color:#7fd8c3;text-transform:uppercase}
-.hero h1{font-family:"Noto Serif JP",serif;font-size:clamp(26px,5vw,40px);line-height:1.25;margin:10px 0 10px;font-weight:900}
-.hero p{margin:0;color:#c6d8d0;max-width:720px;font-size:15px}
-.hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.pill{border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 12px;font-size:12.5px;color:#e6f2ec}
-.pill strong{color:#fff}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
-@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
-.stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:14px}
-.stat b{display:block;font-size:24px;line-height:1.1;color:#fff}
-.stat span{font-size:12px;color:#a9c4b8}
+/* ===== Masthead ===== */
+.masthead{background:var(--navy);color:#e9eef5;border-bottom:3px solid #c9a227}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:12px;color:#aebdd0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.04em;color:#fff;font-size:13px}
+.brand-mark{width:22px;height:22px;border-radius:5px;background:linear-gradient(135deg,#c9a227,#e6c75a);display:grid;place-items:center;color:var(--navy);font-size:12px;font-weight:900}
+.demo-badge{border:1px solid rgba(255,255,255,.3);border-radius:4px;padding:2px 8px;font-size:11.5px;color:#fff;white-space:nowrap}
+.hero{padding:30px 0 30px}
+.kicker{font-size:11.5px;letter-spacing:.16em;font-weight:700;color:#c9a227;text-transform:uppercase}
+.hero h1{font-size:clamp(23px,4.2vw,34px);line-height:1.4;margin:10px 0 12px;font-weight:700;letter-spacing:.01em;font-feature-settings:"palt"}
+.hero p{margin:0;color:#c3cfdd;max-width:760px;font-size:14.5px;line-height:1.85}
+.meta{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:18px;font-size:12.5px;color:#aebdd0}
+.meta span{display:inline-flex;gap:6px;align-items:baseline}
+.meta strong{color:#fff;font-weight:600}
 
-/* Sections */
-section{margin-top:36px}
-h2{font-family:"Noto Serif JP",serif;font-size:22px;margin:0 0 6px}
-.sub{color:var(--muted);font-size:13.5px;margin:0 0 16px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
-
-/* Controls */
-.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
-.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;min-height:40px}
-.chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
-.search{flex:1;min-width:180px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:14px}
-.slider-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:13.5px}
-.slider-row input[type=range]{flex:1;min-width:160px;accent-color:var(--teal)}
-
-/* Highlight cards */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.hl{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:8px}
-.hl-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.hl h3{margin:0;font-size:17px}
-.code{color:var(--muted);font-size:12.5px;font-weight:700}
-.tag{font-size:11.5px;font-weight:900;padding:4px 9px;border-radius:999px;white-space:nowrap}
-.tag.good{background:var(--green-soft);color:var(--green)}
-.tag.alert{background:var(--red-soft);color:var(--red)}
-.tag.turn{background:var(--amber-soft);color:var(--amber)}
-.tag.grow{background:var(--teal-soft);color:var(--teal)}
-.hl .big{font-size:26px;font-weight:900;line-height:1.2}
-.hl .desc{font-size:13.5px;color:var(--muted);margin:0;flex:1}
-.hl .nums{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;border-top:1px dashed var(--line);padding-top:10px}
-.hl .nums b{display:block;font-size:15px}
-.detail-btn{align-self:flex-start;border:1px solid var(--teal);color:var(--teal);background:transparent;border-radius:9px;padding:8px 14px;font-weight:700;font-size:13px}
-.empty{display:none;background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted)}
-
-/* Table */
-.table-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-th,td{padding:11px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-th{background:var(--surface2);font-size:12px;color:var(--muted);cursor:pointer;user-select:none}
-th:first-child,td:first-child{text-align:left}
-th:nth-child(2),td:nth-child(2){text-align:left}
-tr:last-child td{border-bottom:none}
-.pos{color:var(--green);font-weight:700}.neg{color:var(--red);font-weight:700}
-@media(max-width:720px){
-  .table-wrap{border:none;background:transparent;overflow:visible}
-  table,thead,tbody,tr,td{display:block}
-  thead{display:none}
-  tr{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:8px 6px}
-  td{border:none;display:flex;justify-content:space-between;gap:16px;padding:6px 12px;white-space:normal;text-align:right}
-  td::before{content:attr(data-l);color:var(--muted);font-size:12px;text-align:left}
-  td:first-child{font-weight:900;font-size:15px}
+/* KPI strip (overlaps masthead) */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 4px 16px rgba(15,39,66,.08);margin-top:-1px;position:relative;transform:translateY(24px)}
+.stat{padding:18px 20px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:none}
+.stat .lbl{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.stat b{display:block;font-size:28px;line-height:1.15;color:var(--navy);font-weight:700;letter-spacing:-.01em}
+.stat b small{font-size:14px;font-weight:600;margin-left:2px;color:var(--ink2)}
+.stat .cap{display:block;font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.5}
+.stat.hl b{color:var(--red)}
+@media(max-width:760px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .stat:nth-child(3){border-left:none}
+  .stat:nth-child(n+3){border-top:1px solid var(--line)}
+  .stat{padding:14px 16px}
+  .stat b{font-size:24px}
 }
 
-/* Flow */
-.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-@media(max-width:820px){.flow{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:480px){.flow{grid-template-columns:1fr}}
-.step{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
-.step .n{font-size:11px;font-weight:900;letter-spacing:.1em;color:var(--teal)}
-.step h3{margin:6px 0 4px;font-size:15px}
-.step p{margin:0;font-size:13px;color:var(--muted)}
-.arrow-note{text-align:center;color:var(--muted);font-size:12px;margin-top:8px}
+main{padding-top:40px;padding-bottom:56px}
 
-/* Rules */
+/* ===== Sections ===== */
+section{margin-top:52px}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--navy);padding-bottom:8px;margin-bottom:12px}
+.sec-no{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.08em}
+h2{font-size:21px;margin:0;color:var(--navy);font-weight:700;letter-spacing:.02em}
+.sub{color:var(--ink2);font-size:14px;margin:0 0 16px;max-width:860px}
+.note{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+
+.notice{display:flex;gap:12px;align-items:flex-start;background:var(--amber-soft);border:1px solid var(--amber-line);border-left:4px solid var(--amber);border-radius:8px;padding:12px 16px;font-size:13.5px;margin:0 0 18px;color:var(--ink)}
+.notice .ic{flex:none;width:20px;height:20px;border-radius:50%;background:var(--amber);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:900;margin-top:2px}
+.notice b{color:var(--amber)}
+
+/* ===== Watch list overview ===== */
+.overview{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:820px){.overview{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.panel-t{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;margin:0 0 10px}
+.bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--surface2);margin-bottom:12px}
+.bar i{display:block;height:100%}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lg{border-radius:8px;padding:8px 10px;background:var(--surface2)}
+.lg .k{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink2)}
+.lg .k::before{content:"";width:8px;height:8px;border-radius:2px;background:currentColor}
+.lg.good .k::before{background:var(--green)} .lg.turn .k::before{background:var(--amber)} .lg.alert .k::before{background:var(--red)}
+.lg .v{font-size:20px;font-weight:700;color:var(--ink);line-height:1.3}
+.lg .v small{font-size:12px;color:var(--muted);font-weight:600;margin-left:3px}
+.lg .d{font-size:11px;color:var(--muted);line-height:1.5}
+
+.thresh label{display:block;font-size:13.5px;color:var(--ink2);margin-bottom:8px}
+.thresh label b{color:var(--navy);font-size:15px}
+.range-row{display:flex;align-items:center;gap:10px}
+.range-row input{flex:1;accent-color:var(--accent);min-height:32px}
+.range-row .mm{font-size:11px;color:var(--muted)}
+.hit{margin-top:8px;font-size:12.5px;color:var(--muted)}
+.hit b{color:var(--ink)}
+
+/* Controls */
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.seg{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:3px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.seg::-webkit-scrollbar{display:none}
+.chip{border:none;background:transparent;color:var(--ink2);border-radius:6px;padding:7px 12px;font-size:13px;font-weight:600;white-space:nowrap;min-height:36px;display:inline-flex;align-items:center;gap:6px}
+.chip .c{font-size:11.5px;color:var(--muted);font-weight:600}
+.chip[aria-pressed="true"]{background:var(--navy);color:#fff}
+.chip[aria-pressed="true"] .c{color:#c3cfdd}
+.chip .dot{width:7px;height:7px;border-radius:50%}
+.search{flex:1;min-width:200px;padding:9px 12px 9px 34px;border:1px solid var(--line);border-radius:8px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23667085' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l3.5 3.5'/%3E%3C/svg%3E") no-repeat 11px 50%;color:var(--ink);font-size:14px;min-height:42px}
+@media(max-width:600px){.search{min-width:100%}.seg{display:grid;grid-template-columns:1fr 1fr;width:100%}.chip{justify-content:center}}
+
+/* ===== Watch cards ===== */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+@media(max-width:400px){.grid{grid-template-columns:1fr}}
+.wc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.wc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--green)}
+.wc.sev-alert::before{background:var(--red)} .wc.sev-turn::before{background:var(--amber)}
+.wc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 18px 10px 20px}
+.wc h3{margin:0;font-size:16.5px;line-height:1.4;color:var(--ink);font-feature-settings:"palt"}
+.wc .code{font-size:12px;color:var(--muted);margin-top:2px}
+.wc .code b{color:var(--ink2);font-weight:700;font-variant-numeric:tabular-nums}
+.sev{flex:none;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;white-space:nowrap;border:1px solid}
+.sev.good{color:var(--green);background:var(--green-soft);border-color:var(--green-line)}
+.sev.turn{color:var(--amber);background:var(--amber-soft);border-color:var(--amber-line)}
+.sev.alert{color:var(--red);background:var(--red-soft);border-color:var(--red-line)}
+
+.reasons{list-style:none;margin:0;padding:0 18px 0 20px;display:flex;flex-direction:column;gap:6px}
+.reasons li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;padding:8px 10px;border-radius:6px;background:var(--surface2)}
+.reasons .t{font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;white-space:nowrap;min-width:64px;text-align:center}
+.t.good{background:var(--green);color:#fff} .t.turn{background:var(--amber);color:#fff} .t.alert{background:var(--red);color:#fff}
+.reasons .r{font-size:13.5px;color:var(--ink);font-weight:600;line-height:1.5}
+
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 18px 0 20px;border:1px solid var(--line);border-radius:8px}
+.metric{padding:8px 10px;border-left:1px solid var(--line);min-width:0}
+.metric:first-child{border-left:none}
+.metric span{display:block;font-size:11px;color:var(--muted);line-height:1.4;white-space:nowrap}
+.metric b{display:block;font-size:16px;line-height:1.35;color:var(--ink)}
+.metric b.pos{color:var(--green)} .metric b.neg{color:var(--red)} .metric b.st{font-size:14px;color:var(--amber)}
+
+.wc-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding:12px 18px 14px 20px;flex-wrap:wrap}
+.wc-foot .tn{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.wc-foot .tn::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--line2)}
+.wc-foot .tn.over{color:var(--green);font-weight:700}
+.wc-foot .tn.over::before{background:var(--green)}
+.wc-body{padding-bottom:2px}
+.detail-btn{border:1px solid var(--line2);color:var(--accent);background:var(--surface);border-radius:6px;padding:6px 12px;font-weight:700;font-size:12.5px;min-height:36px}
+.detail-btn:hover{background:var(--accent-soft);border-color:var(--accent)}
+.empty{display:none;background:var(--surface);border:1px dashed var(--line2);border-radius:var(--radius);padding:24px;text-align:center;color:var(--muted)}
+
+/* ===== Table ===== */
+.table-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:auto;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+th,td{padding:10px 14px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;z-index:1;background:#f7f8fa;font-size:12px;color:var(--ink2);font-weight:700;cursor:pointer;user-select:none;border-bottom:1px solid var(--line2)}
+th:hover{color:var(--accent)}
+th .ar{display:inline-block;width:10px;color:var(--line2);font-size:10px;margin-left:3px}
+th[aria-sort="ascending"] .ar,th[aria-sort="descending"] .ar{color:var(--accent)}
+th:nth-child(1),td:nth-child(1),th:nth-child(2),td:nth-child(2),th:nth-child(6),td:nth-child(6){text-align:left}
+tbody tr:nth-child(even) td{background:#fafbfc}
+tbody tr:hover td{background:var(--accent-soft)}
+tr:last-child td{border-bottom:none}
+td .nm{font-weight:700;color:var(--ink)}
+td .cd{color:var(--muted);font-variant-numeric:tabular-nums}
+.pos{color:var(--green);font-weight:700}.neg{color:var(--red);font-weight:700}
+.st-turn{color:var(--amber);font-weight:700}
+.dash{color:var(--line2)}
+.mt{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:4px;margin:1px 4px 1px 0;border:1px solid}
+.mt.good{color:var(--green);background:var(--green-soft);border-color:var(--green-line)}
+.mt.turn{color:var(--amber);background:var(--amber-soft);border-color:var(--amber-line)}
+.mt.alert{color:var(--red);background:var(--red-soft);border-color:var(--red-line)}
+@media(max-width:720px){
+  .table-wrap{border:none;background:transparent;overflow:visible;box-shadow:none;max-height:none}
+  table,thead,tbody,tr,td{display:block}
+  thead{display:none}
+  tbody tr{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px;padding:10px 14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 10px}
+  tbody tr:nth-child(even) td,tbody tr:hover td{background:transparent}
+  td{border:none;padding:4px 0;white-space:normal;text-align:left!important}
+  td::before{content:attr(data-l);display:block;color:var(--muted);font-size:11px;font-weight:600}
+  td:nth-child(1){grid-column:1/3}
+  td:nth-child(2){grid-column:3;text-align:right!important}
+  td:nth-child(1)::before,td:nth-child(2)::before{display:none}
+  td:nth-child(1) .nm{font-size:15px}
+  td:nth-child(6){grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+  td:nth-child(6)::before{display:inline;margin-right:8px}
+}
+
+/* ===== Flow ===== */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);counter-reset:s}
+.step{padding:18px 18px 18px;border-left:1px solid var(--line);position:relative}
+.step:first-child{border-left:none}
+.step .n{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.1em;color:#fff;background:var(--navy);border-radius:4px;padding:2px 8px}
+.step h3{margin:10px 0 4px;font-size:15px;color:var(--navy)}
+.step p{margin:0;font-size:13px;color:var(--ink2);line-height:1.75}
+.step:not(:last-child)::after{content:"";position:absolute;right:-7px;top:22px;width:12px;height:12px;background:var(--surface);border-top:1px solid var(--line2);border-right:1px solid var(--line2);transform:rotate(45deg);z-index:1}
+@media(max-width:820px){
+  .flow{grid-template-columns:1fr}
+  .step{border-left:none;border-top:1px solid var(--line)}
+  .step:first-child{border-top:none}
+  .step:not(:last-child)::after{right:auto;left:28px;top:auto;bottom:-7px;transform:rotate(135deg)}
+}
+
+/* ===== Rules ===== */
 .rules{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:760px){.rules{grid-template-columns:1fr}}
-.rule{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
-.rule h3{margin:0 0 8px;font-size:15px}
-.rule ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--muted)}
-.rule li{margin-bottom:5px}
-.mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--surface2);border-radius:6px;padding:1px 6px;color:var(--ink)}
-.translate{display:flex;gap:10px;align-items:flex-start;background:var(--amber-soft);border-radius:10px;padding:12px 14px;font-size:13.5px;margin-top:12px}
-.translate b{color:var(--amber)}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.rule h3{margin:0 0 10px;font-size:15px;color:var(--navy)}
+.rule ul{margin:0;padding-left:0;list-style:none;font-size:13.5px;color:var(--ink2)}
+.rule li{padding:7px 0;border-bottom:1px dashed var(--line)}
+.rule li:last-child{border-bottom:none}
+.rule.why li{padding-left:16px;position:relative}
+.rule.why li::before{content:"";position:absolute;left:2px;top:15px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.mono{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:0 7px;border:1px solid;white-space:nowrap}
+.mono.good{color:var(--green);background:var(--green-soft);border-color:var(--green-line)}
+.mono.turn{color:var(--amber);background:var(--amber-soft);border-color:var(--amber-line)}
+.mono.alert{color:var(--red);background:var(--red-soft);border-color:var(--red-line)}
+.translate{display:flex;gap:10px;align-items:flex-start;background:var(--surface2);border-left:3px solid var(--accent);border-radius:6px;padding:12px 14px;font-size:13.5px;margin-top:14px;color:var(--ink)}
+.translate b{flex:none;color:var(--accent)}
 
-/* Deep dive / modal */
-dialog{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);max-width:640px;width:calc(100% - 32px);padding:0}
-dialog::backdrop{background:rgba(10,20,16,.55)}
-.modal-body{padding:22px}
-.modal-body h3{margin:0 0 2px;font-size:20px}
-.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:14px;font-size:14px}
-@media(max-width:520px){.kv{grid-template-columns:1fr}}
-.kv div{border-bottom:1px dashed var(--line);padding-bottom:6px}
-.kv span{display:block;font-size:11.5px;color:var(--muted)}
-.close-btn{margin-top:18px;background:var(--teal);color:#fff;border:none;border-radius:10px;padding:10px 20px;font-weight:700}
-.progress{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:4px}
-.progress i{display:block;height:100%;background:var(--teal)}
-
-/* Two col */
+/* ===== Two col ===== */
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:760px){.two{grid-template-columns:1fr}}
-.list-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
-.list-card h3{margin:0 0 10px;font-size:16px}
-.list-card ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--muted)}
-.list-card li{margin-bottom:7px}
-.prompt{background:var(--surface2);border-radius:10px;padding:14px;font-size:13.5px;white-space:pre-wrap}
-.copy-btn{margin-top:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:8px 14px;font-weight:700;font-size:13px}
-.note{font-size:12.5px;color:var(--muted);margin-top:10px}
-footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;font-size:12.5px;color:var(--muted)}
-.road{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13.5px}
-.road .r{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:700}
-.road .arr{color:var(--muted)}
-.tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.exclude-note{background:var(--amber-soft);border-radius:10px;padding:12px 14px;font-size:13.5px;margin:0 0 16px}
-.exclude-note b{color:var(--amber)}
+.list-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.list-card h3{margin:0 0 12px;font-size:15px;color:var(--navy)}
+.list-card ul{margin:0;padding-left:0;list-style:none;font-size:13.5px;color:var(--ink2)}
+.list-card li{padding:9px 0;border-bottom:1px dashed var(--line)}
+.list-card li:last-child{border-bottom:none}
+.list-card li strong{display:block;color:var(--ink);margin-bottom:2px}
+.prompt{background:#f7f8fa;border:1px solid var(--line);border-radius:8px;padding:14px;font-size:13.5px;white-space:pre-wrap;line-height:1.8;color:var(--ink)}
+.copy-btn{margin-top:10px;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:6px;padding:8px 16px;font-weight:700;font-size:13px;min-height:40px}
+
+/* ===== Roadmap ===== */
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.road .r{padding:16px 18px;border-left:1px solid var(--line);font-size:13.5px;color:var(--ink2)}
+.road .r:first-child{border-left:none;background:var(--accent-soft)}
+.road .r .ph{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--accent);margin-bottom:4px}
+.road .r b{display:block;font-size:15px;color:var(--navy)}
+@media(max-width:720px){.road{grid-template-columns:1fr}.road .r{border-left:none;border-top:1px solid var(--line)}.road .r:first-child{border-top:none}}
+
+/* ===== Footer ===== */
+footer{margin-top:56px;background:var(--surface);border-top:1px solid var(--line);padding:22px 0 28px;font-size:12.5px;color:var(--muted)}
+footer p{margin:0 0 8px;line-height:1.8}
+footer .disc{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fafbfc;color:var(--ink2)}
+
+/* ===== Modal ===== */
+dialog{border:none;border-radius:12px;background:var(--surface);color:var(--ink);max-width:640px;width:calc(100% - 24px);padding:0;box-shadow:0 20px 50px rgba(15,39,66,.3);max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgba(15,39,66,.55)}
+.modal-head{background:var(--navy);color:#fff;padding:18px 22px}
+.modal-head .code{color:#aebdd0;font-size:12px}
+.modal-head h3{margin:2px 0 0;font-size:19px;line-height:1.4}
+.modal-head .sub{color:#c3cfdd;font-size:12.5px;margin:4px 0 0}
+.modal-body{padding:18px 22px 20px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+@media(max-width:520px){.kv{grid-template-columns:1fr}}
+.kv>div{border-bottom:1px solid var(--line);padding:10px 0}
+.kv>div>span{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.kv strong{font-size:14.5px;font-weight:700}
+.progress{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:6px}
+.progress i{display:block;height:100%;background:var(--accent)}
+.close-btn{margin-top:18px;background:var(--navy);color:#fff;border:none;border-radius:6px;padding:10px 22px;font-weight:700;min-height:42px;width:100%}
+
+@media(max-width:600px){
+  body{font-size:14.5px}
+  .wrap{padding:0 16px}
+  .hero{padding:24px 0 26px}
+  .topbar .src{display:none}
+  section{margin-top:44px}
+  h2{font-size:19px}
+  .legend{grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .lg{padding:7px 8px}
+  .lg .d{display:none}
+  .wc-head{padding:14px 14px 10px 18px}
+  .reasons{padding:0 14px 0 18px}
+  .metrics{margin:12px 14px 0 18px}
+  .wc-foot{padding:12px 14px 14px 18px}
+  .detail-btn{width:100%}
+}
+@media print{
+  .masthead{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .controls,.thresh,.detail-btn,.copy-btn{display:none}
+  .table-wrap{max-height:none;overflow:visible}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
 
-<header class="hero">
-  <div class="hero-inner">
-    <div class="kicker">Tanshin Monitor — Prototype Demo</div>
-    <h1>決算短信を毎朝読み、<br>「見るべき数件」だけを理由つきで届ける。</h1>
-    <p>保有・監視銘柄の短信を J-Quants から自動取得し、前期比・利益率・会社予想への進捗率で機械的に判定。人には意味のある言葉に読み替えて、朝の注目リストとして提示します。これは金融機関への提案用に作った試作デモです。</p>
-    <div class="hero-meta">
-      <span class="pill">データ出典：<strong>J-Quants（JPX公式）短信サマリー</strong></span>
-      <span class="pill">データ時点：<strong>2026年12月6日</strong></span>
-      <span class="pill">状態：<strong>試作デモ（33社版・実データ）</strong></span>
+<header class="masthead">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">短</span>保有銘柄 短信モニター</div>
+      <span class="src">データ出典：J-Quants（JPX公式）</span>
+      <span class="demo-badge">試作デモ</span>
     </div>
-    <div class="stats">
-      <div class="stat"><b>33社</b><span>監視対象（Latest Summary 取得済み）</span></div>
-      <div class="stat"><b>253件</b><span>蓄積した開示履歴（Disclosure History）</span></div>
-      <div class="stat"><b>21件</b><span>Watch List のアラート（17社に発生）</span></div>
-      <div class="stat"><b>約2,300銘柄</b><span>将来の拡張先（対象となる銘柄規模の目安）</span></div>
+    <div class="hero">
+      <div class="kicker">Tanshin Monitor — Prototype Demo</div>
+      <h1>決算短信を毎朝読み、<br>「見るべき数件」だけを理由つきで届ける。</h1>
+      <p>保有・監視銘柄の短信を J-Quants から自動取得し、前期比・利益率・会社予想への進捗率で機械的に判定。人には意味のある言葉に読み替えて、朝の注目リストとして提示します。これは金融機関への提案用に作った試作デモです。</p>
+      <div class="meta">
+        <span>データ出典：<strong>J-Quants（JPX公式）短信サマリー</strong></span>
+        <span>データ時点：<strong>2026年12月6日</strong></span>
+        <span>状態：<strong>試作デモ（33社版・実データ）</strong></span>
+      </div>
     </div>
   </div>
 </header>
 
+<div class="wrap">
+  <div class="kpis" role="list" aria-label="主要な数字">
+    <div class="stat" role="listitem"><span class="lbl">監視対象</span><b class="num">33<small>社</small></b><span class="cap">Latest Summary 取得済み</span></div>
+    <div class="stat" role="listitem"><span class="lbl">開示履歴</span><b class="num">253<small>件</small></b><span class="cap">蓄積した開示履歴（Disclosure History）</span></div>
+    <div class="stat hl" role="listitem"><span class="lbl">Watch List アラート</span><b class="num">21<small>件</small></b><span class="cap">17社に発生</span></div>
+    <div class="stat" role="listitem"><span class="lbl">将来の拡張先</span><b class="num">約2,300<small>銘柄</small></b><span class="cap">対象となる銘柄規模の目安</span></div>
+  </div>
+</div>
+
+<main class="wrap">
+
 <!-- Morning brief -->
 <section aria-labelledby="brief-h">
-  <h2 id="brief-h">Watch List（注目リスト）</h2>
+  <div class="sec-head"><span class="sec-no">01</span><h2 id="brief-h">Watch List（注目リスト）</h2></div>
   <p class="sub">スプレッドシート「J-Quants 短信モニター」の Watch List（2026年12月6日時点）そのままの表示です。33社の最新サマリーに判定ルールを当て、アラートが発生した17社（全21件）をカードにしました。各社の対象は直近の開示で、開示日は銘柄により異なります。運用が始まれば、このリストが毎朝届きます。カードの「数字の詳細」から、全社の実数を確認できます。</p>
 
-  <p class="exclude-note"><b>対象外の2社について</b>：CTC（4739）と一休（2450）は、J-Quants の短信APIにデータが無いため、33社には含まれていません。監視リスト自体は35社で、この2社は別ルートでの取得が課題として残っています。</p>
+  <p class="notice"><span class="ic" aria-hidden="true">!</span><span><b>対象外の2社について</b>：CTC（4739）と一休（2450）は、J-Quants の短信APIにデータが無いため、33社には含まれていません。監視リスト自体は35社で、この2社は別ルートでの取得が課題として残っています。</span></p>
 
-  <div class="slider-row">
-    <label for="thresh"><strong>判定のしきい値</strong>：営業利益の前期比が <b id="threshVal">+50%</b> 以上を「急改善」とする</label>
-    <input type="range" id="thresh" min="10" max="200" step="10" value="50">
-    <span id="hitCount" style="font-weight:700"></span>
+  <div class="overview">
+    <div class="panel">
+      <p class="panel-t">アラートの内訳（全<span id="ovTotal"></span>件・<span id="ovCos"></span>社）</p>
+      <div class="bar" id="ovBar" aria-hidden="true"></div>
+      <div class="legend" id="ovLegend"></div>
+    </div>
+    <div class="panel thresh">
+      <label for="thresh"><strong>判定のしきい値</strong>：営業利益の前期比が <b id="threshVal">+50%</b> 以上を「急改善」とする</label>
+      <div class="range-row"><span class="mm">+10%</span><input type="range" id="thresh" min="10" max="200" step="10" value="50"><span class="mm">+200%</span></div>
+      <div class="hit" id="hitCount" aria-live="polite"></div>
+    </div>
   </div>
 
   <div class="controls" role="group" aria-label="絞り込み">
-    <button class="chip" data-filter="all" aria-pressed="true">すべて</button>
-    <button class="chip" data-filter="good" aria-pressed="false">好調・急改善</button>
-    <button class="chip" data-filter="alert" aria-pressed="false">アラート</button>
-    <button class="chip" data-filter="turn" aria-pressed="false">黒字転換</button>
+    <div class="seg">
+      <button class="chip" data-filter="all" aria-pressed="true">すべて <span class="c" data-cnt="all"></span></button>
+      <button class="chip" data-filter="alert" aria-pressed="false"><span class="dot" style="background:var(--red)"></span>要注意 <span class="c" data-cnt="alert"></span></button>
+      <button class="chip" data-filter="turn" aria-pressed="false"><span class="dot" style="background:var(--amber)"></span>黒字転換 <span class="c" data-cnt="turn"></span></button>
+      <button class="chip" data-filter="good" aria-pressed="false"><span class="dot" style="background:var(--green)"></span>好調・急改善 <span class="c" data-cnt="good"></span></button>
+    </div>
     <input class="search" id="search" type="search" placeholder="銘柄名・コードで検索" aria-label="銘柄検索">
   </div>
 
@@ -193,12 +349,12 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;font-si
 
 <!-- Table -->
 <section aria-labelledby="tbl-h">
-  <h2 id="tbl-h">最新サマリー（判断材料リスト）</h2>
+  <div class="sec-head"><span class="sec-no">02</span><h2 id="tbl-h">最新サマリー（判断材料リスト）</h2></div>
   <p class="sub">スプレッドシート「J-Quants 短信モニター」の Latest Summary（2026年12月6日時点）です。33社全社の直近開示を載せています。列見出しを押すと並び替えできます。未取得の項目は「—」としています。</p>
   <div class="table-wrap">
     <table id="tbl">
       <thead><tr>
-        <th data-k="name">銘柄</th><th data-k="code">コード</th><th data-k="sg">売上 前期比</th><th data-k="og">営業利益 前期比</th><th data-k="margin">営業利益率</th><th data-k="judge">判定（Watch List）</th>
+        <th data-k="name" aria-sort="none">銘柄<span class="ar">↕</span></th><th data-k="code" aria-sort="none">コード<span class="ar">↕</span></th><th data-k="sg" aria-sort="none">売上 前期比<span class="ar">↕</span></th><th data-k="og" aria-sort="none">営業利益 前期比<span class="ar">↕</span></th><th data-k="margin" aria-sort="none">営業利益率<span class="ar">↕</span></th><th data-k="judge" aria-sort="none">判定（Watch List）<span class="ar">↕</span></th>
       </tr></thead>
       <tbody id="tbody"></tbody>
     </table>
@@ -208,7 +364,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;font-si
 
 <!-- How it works -->
 <section aria-labelledby="flow-h">
-  <h2 id="flow-h">仕組み</h2>
+  <div class="sec-head"><span class="sec-no">03</span><h2 id="flow-h">仕組み</h2></div>
   <p class="sub">データの取得・蓄積・判定・通知を分離し、表示画面は後から載せ替えられる設計にしています。</p>
   <div class="flow">
     <div class="step"><div class="n">STEP 1</div><h3>短信を一括取得</h3><p>J-Quants APIで、その日に開示された会社だけを日次で取得。全社分は初回のみ。</p></div>
@@ -220,18 +376,18 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;font-si
 
 <!-- Rules -->
 <section aria-labelledby="rule-h">
-  <h2 id="rule-h">判定ルールと「読み替え」</h2>
+  <div class="sec-head"><span class="sec-no">04</span><h2 id="rule-h">判定ルールと「読み替え」</h2></div>
   <p class="sub">数字をそのまま出すだけでは誤解を生みます。状態に応じて言葉に読み替えることが、この仕組みの核です。</p>
   <div class="rules">
     <div class="rule"><h3>抽出条件（Watch List のアラート種別）</h3><ul>
-      <li>営業利益の前期比が大きく伸びた → <span class="mono">利益急伸</span></li>
-      <li>売上の前期比が大きく伸びた → <span class="mono">売上急伸</span></li>
-      <li>営業利益率が高水準 → <span class="mono">高利益率</span></li>
-      <li>前期赤字 → 当期黒字 → <span class="mono">黒字転換</span></li>
-      <li>前期黒字 → 当期赤字 → <span class="mono">赤字転落</span></li>
-      <li>増収なのに減益／減収かつ減益／営業利益の大幅な減少 → <span class="mono">増収減益</span>／<span class="mono">減収減益</span>／<span class="mono">大幅減益</span></li>
+      <li>営業利益の前期比が大きく伸びた → <span class="mono good">利益急伸</span></li>
+      <li>売上の前期比が大きく伸びた → <span class="mono good">売上急伸</span></li>
+      <li>営業利益率が高水準 → <span class="mono good">高利益率</span></li>
+      <li>前期赤字 → 当期黒字 → <span class="mono turn">黒字転換</span></li>
+      <li>前期黒字 → 当期赤字 → <span class="mono alert">赤字転落</span></li>
+      <li>増収なのに減益／減収かつ減益／営業利益の大幅な減少 → <span class="mono alert">増収減益</span>／<span class="mono alert">減収減益</span>／<span class="mono alert">大幅減益</span></li>
     </ul></div>
-    <div class="rule"><h3>なぜ読み替えが必要か</h3><ul>
+    <div class="rule why"><h3>なぜ読み替えが必要か</h3><ul>
       <li>前期が赤字だと増減率は「−1,229%」のような無意味な数字になります</li>
       <li>担当者が2,300銘柄を毎日目視するのは物理的に不可能です</li>
       <li>「条件に当てはまった」という事実と「買うべき」という判断は別物として分けます</li>
@@ -243,7 +399,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;font-si
 
 <!-- Deep dive + for institutions -->
 <section aria-labelledby="deep-h">
-  <h2 id="deep-h">気になる1社は、対話で深掘り</h2>
+  <div class="sec-head"><span class="sec-no">05</span><h2 id="deep-h">気になる1社は、対話で深掘り</h2></div>
   <p class="sub">一覧で「ん？」と思った会社は、J-Quants MCP経由で実データを取りながら理由まで調べられます。今回の33社では、伸びが際立つ Sansan／kubell／ベイカレント／freee の4社をこの方法で深掘り済みです。</p>
   <div class="two">
     <div class="list-card"><h3>そのまま使える聞き方</h3>
@@ -252,36 +408,40 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;font-si
       <p class="note" id="copyMsg" aria-live="polite"></p>
     </div>
     <div class="list-card"><h3>金融機関に導入する際の前提</h3><ul>
-      <li><strong>保有リストは先方の環境内に置く</strong>：分析対象は公開データ（短信）に絞り、機密の保有情報とは環境を分けて照合します</li>
-      <li><strong>出すのは条件抽出と数字まで</strong>：投資推奨ではなく機械的な抽出結果の提示に留め、最終判断は担当者が行う設計です</li>
-      <li><strong>まずは1部署で試行</strong>：小さく始めて「毎朝見るべき数件が届く」効果を実績化し、横展開します</li>
+      <li><strong>保有リストは先方の環境内に置く</strong>分析対象は公開データ（短信）に絞り、機密の保有情報とは環境を分けて照合します</li>
+      <li><strong>出すのは条件抽出と数字まで</strong>投資推奨ではなく機械的な抽出結果の提示に留め、最終判断は担当者が行う設計です</li>
+      <li><strong>まずは1部署で試行</strong>小さく始めて「毎朝見るべき数件が届く」効果を実績化し、横展開します</li>
     </ul></div>
   </div>
 </section>
 
 <!-- Roadmap -->
 <section aria-labelledby="road-h">
-  <h2 id="road-h">拡張の見通し</h2>
+  <div class="sec-head"><span class="sec-no">06</span><h2 id="road-h">拡張の見通し</h2></div>
   <p class="sub">履歴の構造はそのままに、対象社数だけを広げていけます。</p>
   <div class="road">
-    <span class="r">現在：33社・履歴253件で運用</span><span class="arr">→</span>
-    <span class="r">数百社：日次は開示分のみ取得（数十件／日）</span><span class="arr">→</span>
-    <span class="r">約2,300銘柄：正本をDBへ移行、表示は載せ替え</span>
+    <div class="r"><span class="ph">現在</span><b>33社・履歴253件で運用</b></div>
+    <div class="r"><span class="ph">次の段階</span><b>数百社</b>日次は開示分のみ取得（数十件／日）</div>
+    <div class="r"><span class="ph">将来</span><b>約2,300銘柄</b>正本をDBへ移行、表示は載せ替え</div>
   </div>
   <p class="note">取得速度の目安：有料プラン（60回／分）なら300社で約5分、2,300社でも約40分。毎日の更新は開示した会社だけなので軽く済みます。</p>
 </section>
+</main>
 
 <footer>
-  <p>本ページは商品化検討のための試作デモです。表示している33社の増減率・利益率は、J-Quantsから取得した実際の短信データに基づきます（2026年12月6日時点）。CTC（4739）と一休（2450）は短信APIにデータが無いため含まれていません。本ページの内容は投資推奨ではありません。判定は機械的な条件抽出であり、投資判断は利用者ご自身で行ってください。</p>
-  <p>データ出典：J-Quants（株式会社JPX総研が提供するAPIサービス）／ 連携中の実スプレッドシート：「J-Quants 短信モニター」（開示履歴・最新サマリー）</p>
+  <div class="wrap">
+    <p class="disc">本ページは商品化検討のための試作デモです。表示している33社の増減率・利益率は、J-Quantsから取得した実際の短信データに基づきます（2026年12月6日時点）。CTC（4739）と一休（2450）は短信APIにデータが無いため含まれていません。本ページの内容は投資推奨ではありません。判定は機械的な条件抽出であり、投資判断は利用者ご自身で行ってください。</p>
+    <p>データ出典：J-Quants（株式会社JPX総研が提供するAPIサービス）／ 連携中の実スプレッドシート：「J-Quants 短信モニター」（開示履歴・最新サマリー）</p>
+  </div>
 </footer>
-</div>
 
 <dialog id="dlg" aria-labelledby="dlgTitle">
-  <div class="modal-body">
+  <div class="modal-head">
     <div class="code" id="dlgCode"></div>
     <h3 id="dlgTitle"></h3>
-    <p class="sub" id="dlgSub" style="margin-bottom:0"></p>
+    <p class="sub" id="dlgSub"></p>
+  </div>
+  <div class="modal-body">
     <div class="kv" id="dlgKv"></div>
     <button class="close-btn" id="dlgClose">閉じる</button>
   </div>
@@ -291,29 +451,50 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;font-si
 var COMPANIES = [{"code": "2327", "name": "日鉄ソリューションズ", "sec": "A", "disc": "2026-07-30", "ptype": "1Q", "pend": "2026-06-30", "sales": 93660000000.0, "sg": 13.3, "op": 9228000000.0, "og": 8.8, "margin": 9.9, "np": 5207000000.0, "ng": 1.9, "eps": "28.46", "fsales": 419000000000.0, "prog": 22.4, "fop": 48500000000.0, "div": "87", "alerts": []}, {"code": "2371", "name": "カカクコム", "sec": "C", "disc": "2026-08-05", "ptype": "1Q", "pend": "2026-06-30", "sales": 25700000000.0, "sg": 17.0, "op": 6884000000.0, "og": -5.9, "margin": 26.8, "np": 4689000000.0, "ng": -6.7, "eps": "23.7", "fsales": 114500000000.0, "prog": 22.4, "fop": 30800000000.0, "div": "0", "alerts": []}, {"code": "2440", "name": "ぐるなび", "sec": "C", "disc": "2026-08-03", "ptype": "1Q", "pend": "2026-06-30", "sales": 3378000000.0, "sg": 9.6, "op": -12000000.0, "og": -148.0, "margin": -0.4, "np": 24000000.0, "ng": -52.9, "eps": "0.44", "fsales": 15100000000.0, "prog": 22.4, "fop": -830000000.0, "div": "0", "alerts": [["赤字転落", "営業利益が黒字から赤字へ"]]}, {"code": "2484", "name": "出前館", "sec": "C", "disc": "2026-07-15", "ptype": "3Q", "pend": "2026-05-31", "sales": 28290000000.0, "sg": -6.2, "op": -6370000000.0, "og": 107.2, "margin": -22.5, "np": -6339000000.0, "ng": 103.6, "eps": "-56.89", "fsales": 39200000000.0, "prog": 72.2, "fop": -7900000000.0, "div": "0", "alerts": []}, {"code": "2492", "name": "インフォマート", "sec": "C", "disc": "2026-07-31", "ptype": "2Q", "pend": "2026-06-30", "sales": 9989000000.0, "sg": 11.0, "op": 2119000000.0, "og": 49.1, "margin": 21.2, "np": 1169000000.0, "ng": 37.9, "eps": "4.62", "fsales": 21348000000.0, "prog": 46.8, "fop": 5000000000.0, "div": "6.58", "alerts": []}, {"code": "3180", "name": "ビューティガレージ", "sec": "C", "disc": "2026-09-09", "ptype": "1Q", "pend": "2026-07-31", "sales": 10250000000.0, "sg": 13.7, "op": 475000000.0, "og": 98.7, "margin": 4.6, "np": 273000000.0, "ng": 68.5, "eps": "21.79", "fsales": 43153000000.0, "prog": 23.8, "fop": 2217000000.0, "div": "18", "alerts": [["利益急伸", "営業利益 前期比 +98.7%"]]}, {"code": "3626", "name": "TIS", "sec": "A", "disc": "2026-07-30", "ptype": "1Q", "pend": "2026-06-30", "sales": 150111000000.0, "sg": 7.0, "op": 18347000000.0, "og": 12.2, "margin": 12.2, "np": 14409000000.0, "ng": 15.1, "eps": "67.41", "fsales": 620000000000.0, "prog": 24.2, "fop": 81000000000.0, "div": "90", "alerts": []}, {"code": "3655", "name": "ブレインパッド", "sec": "A", "disc": "2026-02-13", "ptype": "2Q", "pend": "2025-12-31", "sales": 5867000000.0, "sg": 0.3, "op": 425000000.0, "og": -56.8, "margin": 7.2, "np": -270000000.0, "ng": -139.1, "eps": "-12.95", "fsales": 13500000000.0, "prog": 43.5, "fop": 1750000000.0, "div": "0", "alerts": [["大幅減益", "営業利益 前期比 -56.8%"]]}, {"code": "3923", "name": "ラクス", "sec": "B", "disc": "2026-08-14", "ptype": "1Q", "pend": "2026-06-30", "sales": 14210000000.0, "sg": 0.9, "op": 4756000000.0, "og": 30.1, "margin": 33.5, "np": 14631000000.0, "ng": 313.7, "eps": "41.32", "fsales": 59700000000.0, "prog": 23.8, "fop": 20500000000.0, "div": "8", "alerts": [["高利益率", "営業利益率 33.5%"]]}, {"code": "3926", "name": "オープンドア", "sec": "C", "disc": "2026-08-07", "ptype": "1Q", "pend": "2026-06-30", "sales": 578000000.0, "sg": 1.8, "op": -16000000.0, "og": -77.8, "margin": -2.8, "np": -29000000.0, "ng": -67.0, "eps": "-0.94", "fsales": null, "prog": null, "fop": null, "div": "0", "alerts": []}, {"code": "3963", "name": "シンクロ・フード", "sec": "C", "disc": "2026-08-14", "ptype": "1Q", "pend": "2026-06-30", "sales": 1902000000.0, "sg": 101.7, "op": 103000000.0, "og": -43.7, "margin": 5.4, "np": 15000000.0, "ng": -87.8, "eps": "0.55", "fsales": 7500000000.0, "prog": 25.4, "fop": 332000000.0, "div": "15", "alerts": [["売上急伸", "売上 前期比 +101.7%"], ["増収減益", "売上 +101.7% / 営業利益 -43.7%"], ["大幅減益", "営業利益 前期比 -43.7%"]]}, {"code": "3993", "name": "PKSHA Technology", "sec": "A", "disc": "2026-08-13", "ptype": "3Q", "pend": "2026-06-30", "sales": 28337000000.0, "sg": 84.1, "op": 4678375000.0, "og": 0.9, "margin": 16.5, "np": 2632000000.0, "ng": -2.6, "eps": "84.82", "fsales": 35000000000.0, "prog": 81.0, "fop": null, "div": "10", "alerts": [["売上急伸", "売上 前期比 +84.1%"]]}, {"code": "3994", "name": "マネーフォワード", "sec": "B", "disc": "2026-07-13", "ptype": "2Q", "pend": "2026-05-31", "sales": 28992000000.0, "sg": 24.8, "op": -209000000.0, "og": -86.9, "margin": -0.7, "np": 553000000.0, "ng": -125.2, "eps": "10", "fsales": null, "prog": null, "fop": null, "div": "0", "alerts": []}, {"code": "4011", "name": "ヘッドウォータース", "sec": "A", "disc": "2026-08-14", "ptype": "2Q", "pend": "2026-06-30", "sales": 3351000000.0, "sg": 104.7, "op": 271000000.0, "og": -1229.2, "margin": 8.1, "np": -191000000.0, "ng": 267.3, "eps": "-41.66", "fsales": 8555000000.0, "prog": 39.2, "fop": 753000000.0, "div": "0", "alerts": [["黒字転換", "営業利益が赤字から黒字へ"], ["売上急伸", "売上 前期比 +104.7%"]]}, {"code": "4307", "name": "野村総合研究所", "sec": "A", "disc": "2026-07-30", "ptype": "1Q", "pend": "2026-06-30", "sales": 210455000000.0, "sg": 7.5, "op": 41711000000.0, "og": 12.0, "margin": 19.8, "np": 29214000000.0, "ng": 12.4, "eps": "51.42", "fsales": 850000000000.0, "prog": 24.8, "fop": 175000000000.0, "div": "84", "alerts": []}, {"code": "4397", "name": "チームスピリット", "sec": "B", "disc": "2026-07-15", "ptype": "3Q", "pend": "2026-05-31", "sales": 4432000000.0, "sg": 24.6, "op": 431000000.0, "og": 60.8, "margin": 9.7, "np": 294000000.0, "ng": 30.7, "eps": "18.65", "fsales": 5700000000.0, "prog": 77.8, "fop": 430000000.0, "div": "0", "alerts": [["利益急伸", "営業利益 前期比 +60.8%"]]}, {"code": "4431", "name": "スマレジ", "sec": "B", "disc": "2026-06-12", "ptype": "FY", "pend": "2026-04-30", "sales": 13345000000.0, "sg": 20.6, "op": 3216000000.0, "og": 35.4, "margin": 24.1, "np": 2228000000.0, "ng": 35.9, "eps": "115.71", "fsales": null, "prog": null, "fop": null, "div": "24", "alerts": []}, {"code": "4435", "name": "カオナビ", "sec": "B", "disc": "2025-05-13", "ptype": "FY", "pend": "2025-03-31", "sales": 9517000000.0, "sg": null, "op": 536000000.0, "og": null, "margin": 5.6, "np": 295000000.0, "ng": null, "eps": "25.37", "fsales": null, "prog": null, "fop": null, "div": "0", "alerts": []}, {"code": "4443", "name": "Sansan", "sec": "B", "disc": "2026-07-13", "ptype": "FY", "pend": "2026-05-31", "sales": 53761000000.0, "sg": 24.4, "op": 8185000000.0, "og": 192.3, "margin": 15.2, "np": 6778000000.0, "ng": 1498.6, "eps": "53.58", "fsales": null, "prog": null, "fop": null, "div": "2.5", "alerts": [["利益急伸", "営業利益 前期比 +192.3%"]]}, {"code": "4448", "name": "kubell", "sec": "B", "disc": "2026-08-14", "ptype": "2Q", "pend": "2026-06-30", "sales": 5276000000.0, "sg": 16.4, "op": 556000000.0, "og": 280.8, "margin": 10.5, "np": 490000000.0, "ng": -3600.0, "eps": "11.63", "fsales": null, "prog": null, "fop": null, "div": "0", "alerts": [["利益急伸", "営業利益 前期比 +280.8%"]]}, {"code": "4478", "name": "freee", "sec": "B", "disc": "2026-08-13", "ptype": "FY", "pend": "2026-06-30", "sales": 42441000000.0, "sg": 27.6, "op": 1091000000.0, "og": 78.9, "margin": 2.6, "np": 1077000000.0, "ng": -21.4, "eps": "18.2", "fsales": null, "prog": null, "fop": null, "div": "0", "alerts": [["利益急伸", "営業利益 前期比 +78.9%"]]}, {"code": "4722", "name": "フューチャー", "sec": "A", "disc": "2026-07-29", "ptype": "2Q", "pend": "2026-06-30", "sales": 38322000000.0, "sg": 7.5, "op": 7379000000.0, "og": 3.8, "margin": 19.3, "np": 5165000000.0, "ng": 13.0, "eps": "58.24", "fsales": 80600000000.0, "prog": 47.5, "fop": 17500000000.0, "div": "24", "alerts": []}, {"code": "4733", "name": "オービックビジネスコンサルタント", "sec": "B", "disc": "2026-07-22", "ptype": "1Q", "pend": "2026-06-30", "sales": 13831000000.0, "sg": 13.8, "op": 6577000000.0, "og": 18.1, "margin": 47.6, "np": 4877000000.0, "ng": 19.7, "eps": "64.89", "fsales": 57500000000.0, "prog": 24.1, "fop": 26500000000.0, "div": "130", "alerts": [["高利益率", "営業利益率 47.6%"]]}, {"code": "4776", "name": "サイボウズ", "sec": "B", "disc": "2026-08-13", "ptype": "2Q", "pend": "2026-06-30", "sales": 20780000000.0, "sg": 16.1, "op": 5963000000.0, "og": 15.5, "margin": 28.7, "np": 4067000000.0, "ng": 17.5, "eps": "88.16", "fsales": 42168000000.0, "prog": 49.3, "fop": 10514000000.0, "div": "50", "alerts": []}, {"code": "4812", "name": "電通総研", "sec": "A", "disc": "2026-07-29", "ptype": "2Q", "pend": "2026-06-30", "sales": 88649000000.0, "sg": 10.5, "op": 12342000000.0, "og": 15.8, "margin": 13.9, "np": 8888000000.0, "ng": 15.7, "eps": "45.54", "fsales": 182000000000.0, "prog": 48.7, "fop": 25500000000.0, "div": "45", "alerts": []}, {"code": "6088", "name": "シグマクシス・ホールディングス", "sec": "A", "disc": "2026-08-04", "ptype": "1Q", "pend": "2026-06-30", "sales": 5612000000.0, "sg": -10.1, "op": 1228000000.0, "og": -24.1, "margin": 21.9, "np": 882000000.0, "ng": -21.0, "eps": "10.85", "fsales": 25300000000.0, "prog": 22.2, "fop": 6600000000.0, "div": "26", "alerts": [["減収減益", "売上 -10.1% / 営業利益 -24.1%"]]}, {"code": "6191", "name": "エアトリ", "sec": "C", "disc": "2026-08-14", "ptype": "3Q", "pend": "2026-06-30", "sales": 27126000000.0, "sg": 35.4, "op": 3170000000.0, "og": 18.0, "margin": 11.7, "np": 2184000000.0, "ng": 34.6, "eps": "96.93", "fsales": 34000000000.0, "prog": 79.8, "fop": 1500000000.0, "div": "", "alerts": [["売上急伸", "売上 前期比 +35.4%"]]}, {"code": "6532", "name": "ベイカレント", "sec": "A", "disc": "2026-07-15", "ptype": "1Q", "pend": "2026-05-31", "sales": 44576000000.0, "sg": 29.9, "op": 14481000000.0, "og": 18.6, "margin": 32.5, "np": 10733000000.0, "ng": 19.0, "eps": "70.99", "fsales": 190000000000.0, "prog": 23.5, "fop": 64800000000.0, "div": "130", "alerts": [["高利益率", "営業利益率 32.5%"]]}, {"code": "7048", "name": "ベルトラ", "sec": "C", "disc": "2026-08-14", "ptype": "2Q", "pend": "2026-06-30", "sales": 2082000000.0, "sg": -0.9, "op": -189000000.0, "og": 112.4, "margin": -9.1, "np": -251000000.0, "ng": 217.7, "eps": "-6.86", "fsales": 5000000000.0, "prog": 41.6, "fop": 380000000.0, "div": "0", "alerts": []}, {"code": "7356", "name": "Retty", "sec": "C", "disc": "2026-08-13", "ptype": "3Q", "pend": "2026-06-30", "sales": 1130000000.0, "sg": -7.9, "op": -17000000.0, "og": null, "margin": -1.5, "np": 54000000.0, "ng": -1000.0, "eps": "3.64", "fsales": 1496000000.0, "prog": 75.5, "fop": 10000000.0, "div": "0", "alerts": [["赤字転落", "営業利益が黒字から赤字へ"]]}, {"code": "9418", "name": "U-NEXTホールディングス", "sec": "C", "disc": "2026-07-13", "ptype": "3Q", "pend": "2026-05-31", "sales": 332320000000.0, "sg": 17.2, "op": 25233000000.0, "og": 4.2, "margin": 7.6, "np": 12919000000.0, "ng": -4.8, "eps": "71.63", "fsales": 424000000000.0, "prog": 78.4, "fop": 33500000000.0, "div": "17", "alerts": []}, {"code": "9613", "name": "NTTデータグループ", "sec": "A", "disc": "2025-08-05", "ptype": "1Q", "pend": "2025-06-30", "sales": 1104369000000.0, "sg": null, "op": 57786000000.0, "og": null, "margin": 5.2, "np": 21085000000.0, "ng": null, "eps": "15.04", "fsales": 4936725000000.0, "prog": 22.4, "fop": 522037000000.0, "div": "", "alerts": []}, {"code": "9629", "name": "ピー・シー・エー", "sec": "B", "disc": "2026-07-21", "ptype": "1Q", "pend": "2026-06-30", "sales": 4332000000.0, "sg": 9.1, "op": 391000000.0, "og": -33.6, "margin": 9.0, "np": 207000000.0, "ng": -40.5, "eps": "10.33", "fsales": 18971000000.0, "prog": 22.8, "fop": 1267000000.0, "div": "40", "alerts": [["増収減益", "売上 +9.1% / 営業利益 -33.6%"], ["大幅減益", "営業利益 前期比 -33.6%"]]}];
 
 var ALERT_CAT = {"利益急伸":"good","高利益率":"good","売上急伸":"good","黒字転換":"turn","赤字転落":"alert","大幅減益":"alert","増収減益":"alert","減収減益":"alert"};
+var CAT_LABEL = {alert:"要注意", turn:"黒字転換", good:"好調"};
+var CAT_DESC = {alert:"赤字転落・減益", turn:"赤字→黒字", good:"利益急伸・売上急伸・高利益率"};
+var CAT_RANK = {alert:0, turn:1, good:2};
 var state = {filter:"all", query:"", thresh:50, sortKey:null, sortDir:1};
 
-function fmtSigned(v){ return v===null||v===undefined ? "—" : (v>0?"+":"")+v+"%"; }
+function isNil(v){ return v===null||v===undefined; }
+function fmtSigned(v){ return isNil(v) ? "—" : (v>0?"+":"")+v+"%"; }
 function fmtMoney(v){
-  if(v===null||v===undefined) return "—";
+  if(isNil(v)) return "—";
   var oku=v/100000000;
   return oku.toLocaleString("ja-JP",{maximumFractionDigits:2})+"億円";
 }
-function catsOf(c){ var s={}; c.alerts.forEach(function(a){ s[ALERT_CAT[a[0]]||"good"]=true; }); return s; }
+function catOf(t){ return ALERT_CAT[t]||"good"; }
+function catsOf(c){ var s={}; c.alerts.forEach(function(a){ s[catOf(a[0])]=true; }); return s; }
 function hasAlert(c,t){ return c.alerts.some(function(a){ return a[0]===t; }); }
-function tagClassOf(t){ var cat=ALERT_CAT[t]||"good"; return cat==="good"?"good":cat; }
-function bigText(c){
-  if(hasAlert(c,"黒字転換")) return "売上 "+fmtSigned(c.sg)+" ／ 赤字 → 黒字へ";
-  if(hasAlert(c,"赤字転落")) return "営業利益 黒字 → 赤字へ";
-  var parts=[];
-  if(c.sg!==null&&c.sg!==undefined) parts.push("売上 "+fmtSigned(c.sg));
-  if(c.og!==null&&c.og!==undefined) parts.push("営業利益 "+fmtSigned(c.og));
-  if(!parts.length && c.margin!==null) parts.push("営業利益率 "+c.margin+"%");
-  return parts.join(" ／ ");
-}
+function sevOf(c){ var s=catsOf(c); return s.alert?"alert":(s.turn?"turn":"good"); }
+function cls(v){ return isNil(v)?"":(v<0?"neg":"pos"); }
 
-var WATCH = COMPANIES.filter(function(c){ return c.alerts.length>0; });
+var WATCH = COMPANIES.filter(function(c){ return c.alerts.length>0; })
+  .map(function(c,i){ return {c:c,i:i}; })
+  .sort(function(a,b){ return (CAT_RANK[sevOf(a.c)]-CAT_RANK[sevOf(b.c)]) || (a.i-b.i); })
+  .map(function(x){ return x.c; });
 var ALERT_TOTAL = COMPANIES.reduce(function(n,c){ return n+c.alerts.length; },0);
+
+/* Overview (computed from the data itself) */
+function renderOverview(){
+  var alertsBy={good:0,turn:0,alert:0}, cosBy={good:0,turn:0,alert:0};
+  WATCH.forEach(function(c){
+    c.alerts.forEach(function(a){ alertsBy[catOf(a[0])]++; });
+    var s=catsOf(c); Object.keys(s).forEach(function(k){ cosBy[k]++; });
+  });
+  document.getElementById("ovTotal").textContent=ALERT_TOTAL;
+  document.getElementById("ovCos").textContent=WATCH.length;
+  var color={alert:"var(--red)",turn:"var(--amber)",good:"var(--green)"};
+  var bar="", lg="";
+  ["alert","turn","good"].forEach(function(k){
+    bar+='<i style="width:'+(alertsBy[k]/ALERT_TOTAL*100)+'%;background:'+color[k]+'"></i>';
+    lg+='<div class="lg '+k+'"><div class="k">'+CAT_LABEL[k]+'</div><div class="v num">'+alertsBy[k]+'<small>件</small><small>／'+cosBy[k]+'社</small></div><div class="d">'+CAT_DESC[k]+'</div></div>';
+  });
+  document.getElementById("ovBar").innerHTML=bar;
+  document.getElementById("ovLegend").innerHTML=lg;
+  document.querySelector('[data-cnt="all"]').textContent=WATCH.length;
+  ["alert","turn","good"].forEach(function(k){ document.querySelector('[data-cnt="'+k+'"]').textContent=cosBy[k]; });
+}
 
 function renderCards(){
   var grid=document.getElementById("cards"); grid.innerHTML="";
@@ -324,27 +505,33 @@ function renderCards(){
     var passQuery = !state.query || c.name.toLowerCase().indexOf(state.query)>-1 || c.code.indexOf(state.query)>-1;
     if(!passFilter||!passQuery) return;
     shown++;
-    var tags=c.alerts.map(function(a){ return '<span class="tag '+tagClassOf(a[0])+'">'+a[0]+'</span>'; }).join("");
-    var desc=c.alerts.map(function(a){ return a[1]; }).join("。")+"。";
-    var el=document.createElement("article"); el.className="hl";
-    var threshNote;
+    var sev=sevOf(c);
+    var reasons=c.alerts.map(function(a){
+      var k=catOf(a[0]);
+      return '<li><span class="t '+k+'">'+a[0]+'</span><span class="r">'+a[1]+'</span></li>';
+    }).join("");
+    var threshNote, over=false;
     if(hasAlert(c,"黒字転換")||hasAlert(c,"赤字転落")) threshNote="率ではなく状態で判定";
-    else if(c.og===null||c.og===undefined) threshNote="前期比データなし（状態・水準で判定）";
-    else if(c.og>=state.thresh) threshNote="しきい値（+"+state.thresh+"%）を超過";
+    else if(isNil(c.og)) threshNote="前期比データなし（状態・水準で判定）";
+    else if(c.og>=state.thresh){ threshNote="しきい値（+"+state.thresh+"%）を超過"; over=true; }
     else threshNote="営業利益の伸びはしきい値未満";
+    var ogCell = hasAlert(c,"黒字転換") ? '<b class="st">黒字転換</b>' : '<b class="num '+cls(c.og)+'">'+fmtSigned(c.og)+'</b>';
+    var el=document.createElement("article"); el.className="wc sev-"+sev;
     el.innerHTML =
-      '<div class="hl-top"><div><h3>'+c.name+'</h3><div class="code">'+c.code+' ／ '+c.disc+' 開示・'+c.ptype+'</div></div><div class="tags">'+tags+'</div></div>'+
-      '<div class="big">'+bigText(c)+'</div>'+
-      '<p class="desc">'+desc+'</p>'+
-      '<div class="nums"><div><span style="color:var(--muted);font-size:11.5px">売上 前期比</span><b>'+fmtSigned(c.sg)+'</b></div>'+
-      '<div><span style="color:var(--muted);font-size:11.5px">営業利益 前期比</span><b>'+(hasAlert(c,"黒字転換")?"黒字転換":fmtSigned(c.og))+'</b></div>'+
-      '<div><span style="color:var(--muted);font-size:11.5px">営業利益率</span><b>'+(c.margin===null||c.margin===undefined?"—":c.margin+"%")+'</b></div></div>'+
-      '<p class="note" style="margin:0">'+threshNote+'</p>'+
-      '<button class="detail-btn" data-code="'+c.code+'">数字の詳細を見る（実データ）</button>';
+      '<div class="wc-head"><div><h3>'+c.name+'</h3><div class="code"><b>'+c.code+'</b>　'+c.disc+' 開示・'+c.ptype+'</div></div>'+
+        '<span class="sev '+sev+'">'+CAT_LABEL[sev]+'</span></div>'+
+      '<div class="wc-body"><ul class="reasons">'+reasons+'</ul>'+
+      '<div class="metrics">'+
+        '<div class="metric"><span>売上 前期比</span><b class="num '+cls(c.sg)+'">'+fmtSigned(c.sg)+'</b></div>'+
+        '<div class="metric"><span>営業利益 前期比</span>'+ogCell+'</div>'+
+        '<div class="metric"><span>営業利益率</span><b class="num">'+(isNil(c.margin)?"—":c.margin+"%")+'</b></div>'+
+      '</div></div>'+
+      '<div class="wc-foot"><span class="tn'+(over?" over":"")+'">'+threshNote+'</span>'+
+      '<button class="detail-btn" data-code="'+c.code+'">数字の詳細を見る（実データ）</button></div>';
     grid.appendChild(el);
   });
   document.getElementById("empty").style.display = shown? "none":"block";
-  document.getElementById("hitCount").textContent = "表示中 "+shown+"社 ／ Watch List "+WATCH.length+"社（アラート"+ALERT_TOTAL+"件）";
+  document.getElementById("hitCount").innerHTML = "表示中 <b>"+shown+"社</b> ／ Watch List "+WATCH.length+"社（アラート"+ALERT_TOTAL+"件）";
   grid.querySelectorAll(".detail-btn").forEach(function(b){
     b.addEventListener("click", function(){ openDetail(b.getAttribute("data-code")); });
   });
@@ -357,22 +544,26 @@ function renderTable(){
       var x,y;
       if(state.sortKey==="judge"){ x=a.alerts.length; y=b.alerts.length; }
       else { x=a[state.sortKey]; y=b[state.sortKey]; }
-      if(x===null||x===undefined) return 1; if(y===null||y===undefined) return -1;
+      if(isNil(x)) return 1; if(isNil(y)) return -1;
       if(typeof x==="string") return x.localeCompare(y,"ja")*state.sortDir;
       return (x-y)*state.sortDir;
     });
   }
+  document.querySelectorAll("#tbl th").forEach(function(th){
+    var k=th.getAttribute("data-k"), ar=th.querySelector(".ar");
+    if(k===state.sortKey){ th.setAttribute("aria-sort", state.sortDir>0?"ascending":"descending"); ar.textContent=state.sortDir>0?"▲":"▼"; }
+    else { th.setAttribute("aria-sort","none"); ar.textContent="↕"; }
+  });
   var tb=document.getElementById("tbody"); tb.innerHTML="";
   rows.forEach(function(c){
     var tr=document.createElement("tr");
-    function cls(v){ return v===null||v===undefined?"":(v<0?"neg":"pos"); }
-    var judge = c.alerts.length ? c.alerts.map(function(a){ return '<span class="tag '+tagClassOf(a[0])+'">'+a[0]+'</span>'; }).join(" ") : "—";
+    var judge = c.alerts.length ? c.alerts.map(function(a){ return '<span class="mt '+catOf(a[0])+'">'+a[0]+'</span>'; }).join("") : '<span class="dash">—</span>';
     tr.innerHTML =
-      '<td data-l="銘柄"><strong>'+c.name+'</strong></td>'+
-      '<td data-l="コード">'+c.code+'</td>'+
+      '<td data-l="銘柄"><span class="nm">'+c.name+'</span></td>'+
+      '<td data-l="コード"><span class="cd">'+c.code+'</span></td>'+
       '<td data-l="売上 前期比" class="'+cls(c.sg)+'">'+fmtSigned(c.sg)+'</td>'+
-      '<td data-l="営業利益 前期比" class="'+cls(c.og)+'">'+(hasAlert(c,"黒字転換")?"黒字転換":fmtSigned(c.og))+'</td>'+
-      '<td data-l="営業利益率">'+(c.margin===null||c.margin===undefined?"—":c.margin+"%")+'</td>'+
+      '<td data-l="営業利益 前期比" class="'+(hasAlert(c,"黒字転換")?"st-turn":cls(c.og))+'">'+(hasAlert(c,"黒字転換")?"黒字転換":fmtSigned(c.og))+'</td>'+
+      '<td data-l="営業利益率">'+(isNil(c.margin)?"—":c.margin+"%")+'</td>'+
       '<td data-l="判定">'+judge+'</td>';
     tb.appendChild(tr);
   });
@@ -413,24 +604,25 @@ function openDetail(code){
     ["売上高", fmtMoney(c.sales)+"（前期比 "+fmtSigned(c.sg)+"）"],
     ["営業利益", ogDisp],
     ["純利益", fmtMoney(c.np)+"（前期比 "+fmtSigned(c.ng)+"）"],
-    ["営業利益率", (c.margin===null||c.margin===undefined?"—":c.margin+"%")],
-    ["EPS", (c.eps===""||c.eps===null||c.eps===undefined?"—":c.eps+"円")],
-    ["年間配当予想", (c.div===""||c.div===null||c.div===undefined?"—":c.div+"円")],
+    ["営業利益率", (isNil(c.margin)?"—":c.margin+"%")],
+    ["EPS", (c.eps===""||isNil(c.eps)?"—":c.eps+"円")],
+    ["年間配当予想", (c.div===""||isNil(c.div)?"—":c.div+"円")],
     ["通期予想：売上", fmtMoney(c.fsales)],
     ["通期予想：営業利益", fmtMoney(c.fop)]
   ];
   var html="";
   kv.forEach(function(p){ html+='<div><span>'+p[0]+'</span><strong>'+p[1]+'</strong></div>'; });
-  if(c.prog!==null&&c.prog!==undefined){
+  if(!isNil(c.prog)){
     html+='<div><span>進捗率（売上／対 通期予想）</span><strong>'+c.prog+'%</strong><div class="progress"><i style="width:'+Math.min(c.prog,100)+'%"></i></div></div>';
   }
   if(c.alerts.length){
-    html+='<div><span>Watch List アラート</span><strong>'+c.alerts.map(function(a){return a[0];}).join("／")+'</strong></div>';
+    html+='<div><span>Watch List アラート</span><strong>'+c.alerts.map(function(a){return '<span class="mt '+catOf(a[0])+'">'+a[0]+'</span>';}).join("")+'</strong></div>';
   }
   document.getElementById("dlgKv").innerHTML=html;
   document.getElementById("dlg").showModal();
 }
 document.getElementById("dlgClose").addEventListener("click", function(){ document.getElementById("dlg").close(); });
+document.getElementById("dlg").addEventListener("click", function(e){ if(e.target===this) this.close(); });
 
 document.getElementById("copyBtn").addEventListener("click", function(){
   var t=document.getElementById("promptText").textContent;
@@ -440,7 +632,7 @@ document.getElementById("copyBtn").addEventListener("click", function(){
   } else { msg.textContent="この環境では自動コピーできません。テキストを選択してコピーしてください。"; }
 });
 
-renderCards(); renderTable();
+renderOverview(); renderCards(); renderTable();
 </script>
 </body>
 </html>
