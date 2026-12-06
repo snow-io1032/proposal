@@ -318,7 +318,7 @@ dialog::backdrop{background:rgba(15,39,66,.55)}
   <div class="kpis" role="list" aria-label="主要な数字">
     <div class="stat" role="listitem"><span class="lbl">監視対象</span><b class="num">33<small>社</small></b><span class="cap">Latest Summary 取得済み</span></div>
     <div class="stat" role="listitem"><span class="lbl">開示履歴</span><b class="num">253<small>件</small></b><span class="cap">蓄積した開示履歴（Disclosure History）</span></div>
-    <div class="stat hl" role="listitem"><span class="lbl">Watch List アラート</span><b class="num">21<small>件</small></b><span class="cap">17社に発生</span></div>
+    <div class="stat hl" role="listitem"><span class="lbl">Watch List アラート</span><b class="num"><span id="kpiAlerts">21</span><small>件</small></b><span class="cap"><span id="kpiCos">17</span>社に発生（しきい値で変動）</span></div>
     <div class="stat" role="listitem"><span class="lbl">将来の拡張先</span><b class="num">約2,300<small>銘柄</small></b><span class="cap">対象となる銘柄規模の目安</span></div>
   </div>
 </div>
@@ -328,7 +328,7 @@ dialog::backdrop{background:rgba(15,39,66,.55)}
 <!-- Morning brief -->
 <section aria-labelledby="brief-h">
   <div class="sec-head"><span class="sec-no">01</span><h2 id="brief-h">Watch List（注目リスト）</h2></div>
-  <p class="sub">スプレッドシート「J-Quants 短信モニター」の Watch List（2026年12月6日時点）そのままの表示です。33社の最新サマリーに判定ルールを当て、アラートが発生した17社（全21件）をカードにしました。各社の対象は直近の開示で、開示日は銘柄により異なります。運用が始まれば、このリストが毎朝届きます。カードの「数字の詳細」から、全社の実数を確認できます。</p>
+  <p class="sub">スプレッドシート「J-Quants 短信モニター」の Watch List（2026年12月6日時点）そのままの表示です。33社の最新サマリーに判定ルールを当て、アラートが発生した<span id="introCos">17</span>社（全<span id="introAlerts">21</span>件）をカードにしました（しきい値 +50% のときがスプレッドシートの判定と同じ結果です）。各社の対象は直近の開示で、開示日は銘柄により異なります。運用が始まれば、このリストが毎朝届きます。カードの「数字の詳細」から、全社の実数を確認できます。</p>
 
   <p class="notice"><span class="ic" aria-hidden="true">!</span><span><b>上場廃止銘柄について</b>：監視リスト35社のうち、CTC（4739、2023年12月1日上場廃止）と一休（2450、2016年3月14日上場廃止）は上場廃止済みで新たな短信が出ないため、33社には含まれていません。また、33社のうちカオナビ（4435）・NTTデータグループ（9613）・ブレインパッド（3655）も上場廃止済みです。この3社は上場廃止前の最終開示をそのまま表示し、「上場廃止」と明示しています。</span></p>
 
@@ -342,8 +342,8 @@ dialog::backdrop{background:rgba(15,39,66,.55)}
       <label for="thresh"><strong>判定のしきい値</strong>：営業利益の前期比が <b id="threshVal">+50%</b> 以上を「急改善」とする</label>
       <div class="range-row"><span class="mm">+10%</span><input type="range" id="thresh" min="10" max="200" step="10" value="50"><span class="mm">+200%</span></div>
       <div class="hit" id="hitCount" aria-live="polite"></div>
-      <label class="only"><input type="checkbox" id="onlyOver"> しきい値を超えた銘柄だけ表示</label>
-      <p class="tnote">※ カードのアラート（利益急伸など）はスプレッドシートの判定結果です。このスライダーでは、しきい値を変えたときに該当する銘柄を画面上で確かめられます。</p>
+      <label class="only"><input type="checkbox" id="onlyOver"> 利益急伸（しきい値以上）の銘柄だけ表示</label>
+      <p class="tnote">※ 初期値の +50% はスプレッドシートの判定と同じ結果です。スライダーを動かすと「利益急伸」の判定だけを画面上で計算し直し、内訳・カード・件数に反映します。他のアラート（売上急伸・減益など）はスプレッドシートの判定結果のままです。</p>
     </div>
   </div>
 
@@ -473,7 +473,15 @@ var CAT_LABEL = {alert:"要注意", turn:"黒字転換", good:"好調"};
 var CAT_DESC = {alert:"赤字転落・減益", turn:"赤字→黒字", good:"利益急伸・売上急伸・高利益率"};
 var CAT_RANK = {alert:0, turn:1, good:2};
 var state = {filter:"all", query:"", thresh:50, onlyOver:false, sortKey:null, sortDir:1};
-function isOver(c){ return !hasAlert(c,"黒字転換") && !hasAlert(c,"赤字転落") && !isNil(c.og) && c.og>=state.thresh; }
+/* 「利益急伸」のみしきい値で再判定（条件：営業利益が黒字 かつ 前期比がしきい値以上。+50%でスプレッドシートの判定と一致）。他のアラートはスプレッドシートの判定結果のまま */
+function baseHas(c,t){ return c.alerts.some(function(a){ return a[0]===t; }); }
+function isOver(c){ return !baseHas(c,"黒字転換") && !isNil(c.og) && !isNil(c.op) && c.op>0 && c.og>=state.thresh; }
+function alertsOf(c){
+  var rest=c.alerts.filter(function(a){ return a[0]!=="利益急伸"; });
+  if(!isOver(c)) return rest;
+  var orig=c.alerts.filter(function(a){ return a[0]==="利益急伸"; })[0];
+  return [orig || ["利益急伸","営業利益 前期比 +"+c.og+"%"]].concat(rest);
+}
 
 function isNil(v){ return v===null||v===undefined; }
 function fmtSigned(v){ return isNil(v) ? "—" : (v>0?"+":"")+v+"%"; }
@@ -483,22 +491,29 @@ function fmtMoney(v){
   return oku.toLocaleString("ja-JP",{maximumFractionDigits:2})+"億円";
 }
 function catOf(t){ return ALERT_CAT[t]||"good"; }
-function catsOf(c){ var s={}; c.alerts.forEach(function(a){ s[catOf(a[0])]=true; }); return s; }
-function hasAlert(c,t){ return c.alerts.some(function(a){ return a[0]===t; }); }
+function catsOf(c){ var s={}; alertsOf(c).forEach(function(a){ s[catOf(a[0])]=true; }); return s; }
+function hasAlert(c,t){ return alertsOf(c).some(function(a){ return a[0]===t; }); }
 function sevOf(c){ var s=catsOf(c); return s.alert?"alert":(s.turn?"turn":"good"); }
 function cls(v){ return isNil(v)?"":(v<0?"neg":"pos"); }
 
-var WATCH = COMPANIES.filter(function(c){ return c.alerts.length>0; })
-  .map(function(c,i){ return {c:c,i:i}; })
-  .sort(function(a,b){ return (CAT_RANK[sevOf(a.c)]-CAT_RANK[sevOf(b.c)]) || (a.i-b.i); })
-  .map(function(x){ return x.c; });
-var ALERT_TOTAL = COMPANIES.reduce(function(n,c){ return n+c.alerts.length; },0);
+var WATCH=[], ALERT_TOTAL=0;
+function recompute(){
+  WATCH = COMPANIES.map(function(c,i){ return {c:c,i:i}; })
+    .filter(function(x){ return alertsOf(x.c).length>0; })
+    .sort(function(a,b){ return (CAT_RANK[sevOf(a.c)]-CAT_RANK[sevOf(b.c)]) || (a.i-b.i); })
+    .map(function(x){ return x.c; });
+  ALERT_TOTAL = COMPANIES.reduce(function(n,c){ return n+alertsOf(c).length; },0);
+  document.getElementById("kpiAlerts").textContent=ALERT_TOTAL;
+  document.getElementById("kpiCos").textContent=WATCH.length;
+  document.getElementById("introCos").textContent=WATCH.length;
+  document.getElementById("introAlerts").textContent=ALERT_TOTAL;
+}
 
 /* Overview (computed from the data itself) */
 function renderOverview(){
   var alertsBy={good:0,turn:0,alert:0}, cosBy={good:0,turn:0,alert:0};
   WATCH.forEach(function(c){
-    c.alerts.forEach(function(a){ alertsBy[catOf(a[0])]++; });
+    alertsOf(c).forEach(function(a){ alertsBy[catOf(a[0])]++; });
     var s=catsOf(c); Object.keys(s).forEach(function(k){ cosBy[k]++; });
   });
   document.getElementById("ovTotal").textContent=ALERT_TOTAL;
@@ -526,14 +541,15 @@ function renderCards(){
     if(state.onlyOver && !isOver(c)) return;
     shown++;
     var sev=sevOf(c);
-    var reasons=c.alerts.map(function(a){
+    var reasons=alertsOf(c).map(function(a){
       var k=catOf(a[0]);
       return '<li><span class="t '+k+'">'+a[0]+'</span><span class="r">'+a[1]+'</span></li>';
     }).join("");
     var threshNote, over=false;
     if(hasAlert(c,"黒字転換")||hasAlert(c,"赤字転落")) threshNote="率ではなく状態で判定";
+    else if(!isNil(c.op) && c.op<=0) threshNote="営業利益が赤字のため急伸判定の対象外";
     else if(isNil(c.og)) threshNote="前期比データなし（状態・水準で判定）";
-    else if(isOver(c)){ threshNote="営業利益の伸びがしきい値（+"+state.thresh+"%）を超過"; over=true; }
+    else if(isOver(c)){ threshNote="営業利益の伸びがしきい値（+"+state.thresh+"%）以上"; over=true; }
     else threshNote="営業利益の伸びはしきい値未満";
     var ogCell = hasAlert(c,"黒字転換") ? '<b class="st">黒字転換</b>' : '<b class="num '+cls(c.og)+'">'+fmtSigned(c.og)+'</b>';
     var el=document.createElement("article"); el.className="wc sev-"+sev+(DELISTED[c.code]?" is-dl":"")+(over?" over":"");
@@ -552,8 +568,8 @@ function renderCards(){
     grid.appendChild(el);
   });
   document.getElementById("empty").style.display = shown? "none":"block";
-  var ovW=WATCH.filter(isOver).length, ovA=COMPANIES.filter(isOver).length;
-  document.getElementById("hitCount").innerHTML = "営業利益 +"+state.thresh+"%以上：注目リスト <b>"+ovW+"社</b>（全33社では "+ovA+"社）<br>表示中 "+shown+"社 ／ Watch List "+WATCH.length+"社（アラート"+ALERT_TOTAL+"件）";
+  var ovA=COMPANIES.filter(isOver).length;
+  document.getElementById("hitCount").innerHTML = "利益急伸（営業利益 +"+state.thresh+"%以上・黒字）：<b>"+ovA+"社</b><br>表示中 "+shown+"社 ／ Watch List "+WATCH.length+"社（アラート"+ALERT_TOTAL+"件）";
   grid.querySelectorAll(".detail-btn").forEach(function(b){
     b.addEventListener("click", function(){ openDetail(b.getAttribute("data-code")); });
   });
@@ -564,7 +580,7 @@ function renderTable(){
   if(state.sortKey){
     rows.sort(function(a,b){
       var x,y;
-      if(state.sortKey==="judge"){ x=a.alerts.length; y=b.alerts.length; }
+      if(state.sortKey==="judge"){ x=alertsOf(a).length; y=alertsOf(b).length; }
       else { x=a[state.sortKey]; y=b[state.sortKey]; }
       if(isNil(x)) return 1; if(isNil(y)) return -1;
       if(typeof x==="string") return x.localeCompare(y,"ja")*state.sortDir;
@@ -579,7 +595,7 @@ function renderTable(){
   var tb=document.getElementById("tbody"); tb.innerHTML="";
   rows.forEach(function(c){
     var tr=document.createElement("tr");
-    var judge = c.alerts.length ? c.alerts.map(function(a){ return '<span class="mt '+catOf(a[0])+'">'+a[0]+'</span>'; }).join("") : '<span class="dash">—</span>';
+    var judge = alertsOf(c).length ? alertsOf(c).map(function(a){ return '<span class="mt '+catOf(a[0])+'">'+a[0]+'</span>'; }).join("") : '<span class="dash">—</span>';
     tr.innerHTML =
       '<td data-l="銘柄"><span class="nm">'+c.name+'</span>'+dlBadge(c)+'</td>'+
       '<td data-l="コード"><span class="cd">'+c.code+'</span></td>'+
@@ -604,7 +620,7 @@ document.getElementById("search").addEventListener("input", function(e){ state.q
 document.getElementById("thresh").addEventListener("input", function(e){
   state.thresh=parseInt(e.target.value,10);
   document.getElementById("threshVal").textContent="+"+state.thresh+"%";
-  renderCards(); renderTable();
+  recompute(); renderOverview(); renderCards(); renderTable();
 });
 document.querySelectorAll("#tbl th").forEach(function(th){
   th.addEventListener("click", function(){
@@ -638,8 +654,8 @@ function openDetail(code){
   if(!isNil(c.prog)){
     html+='<div><span>進捗率（売上／対 通期予想）</span><strong>'+c.prog+'%</strong><div class="progress"><i style="width:'+Math.min(c.prog,100)+'%"></i></div></div>';
   }
-  if(c.alerts.length){
-    html+='<div><span>Watch List アラート</span><strong>'+c.alerts.map(function(a){return '<span class="mt '+catOf(a[0])+'">'+a[0]+'</span>';}).join("")+'</strong></div>';
+  if(alertsOf(c).length){
+    html+='<div><span>Watch List アラート</span><strong>'+alertsOf(c).map(function(a){return '<span class="mt '+catOf(a[0])+'">'+a[0]+'</span>';}).join("")+'</strong></div>';
   }
   document.getElementById("dlgKv").innerHTML=html;
   document.getElementById("dlg").showModal();
@@ -655,7 +671,7 @@ document.getElementById("copyBtn").addEventListener("click", function(){
   } else { msg.textContent="この環境では自動コピーできません。テキストを選択してコピーしてください。"; }
 });
 
-renderOverview(); renderCards(); renderTable();
+recompute(); renderOverview(); renderCards(); renderTable();
 </script>
 </body>
 </html>
