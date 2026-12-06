@@ -93,8 +93,15 @@ h2{font-size:21px;margin:0;color:var(--navy);font-weight:700;letter-spacing:.02e
 .range-row{display:flex;align-items:center;gap:10px}
 .range-row input{flex:1;accent-color:var(--accent);min-height:32px}
 .range-row .mm{font-size:11px;color:var(--muted)}
-.hit{margin-top:8px;font-size:12.5px;color:var(--muted)}
-.hit b{color:var(--ink)}
+.hit{margin-top:8px;font-size:13px;color:var(--ink2)}
+.hit b{color:var(--green);font-size:15px}
+.only{display:flex!important;align-items:center;gap:8px;margin:10px 0 0!important;font-size:13px;cursor:pointer}
+.only input{width:18px;height:18px;accent-color:var(--accent)}
+.tnote{margin:8px 0 0;font-size:11.5px;color:var(--muted);line-height:1.6}
+.ov{flex:none;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;white-space:nowrap;color:#fff;background:var(--green)}
+.sevs{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.wc.over{box-shadow:0 0 0 2px var(--green-line),var(--shadow)}
+td.og-over{background:var(--green-soft)!important;box-shadow:inset 3px 0 0 var(--green)}
 
 /* Controls */
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
@@ -335,6 +342,8 @@ dialog::backdrop{background:rgba(15,39,66,.55)}
       <label for="thresh"><strong>判定のしきい値</strong>：営業利益の前期比が <b id="threshVal">+50%</b> 以上を「急改善」とする</label>
       <div class="range-row"><span class="mm">+10%</span><input type="range" id="thresh" min="10" max="200" step="10" value="50"><span class="mm">+200%</span></div>
       <div class="hit" id="hitCount" aria-live="polite"></div>
+      <label class="only"><input type="checkbox" id="onlyOver"> しきい値を超えた銘柄だけ表示</label>
+      <p class="tnote">※ カードのアラート（利益急伸など）はスプレッドシートの判定結果です。このスライダーでは、しきい値を変えたときに該当する銘柄を画面上で確かめられます。</p>
     </div>
   </div>
 
@@ -463,7 +472,8 @@ var ALERT_CAT = {"利益急伸":"good","高利益率":"good","売上急伸":"goo
 var CAT_LABEL = {alert:"要注意", turn:"黒字転換", good:"好調"};
 var CAT_DESC = {alert:"赤字転落・減益", turn:"赤字→黒字", good:"利益急伸・売上急伸・高利益率"};
 var CAT_RANK = {alert:0, turn:1, good:2};
-var state = {filter:"all", query:"", thresh:50, sortKey:null, sortDir:1};
+var state = {filter:"all", query:"", thresh:50, onlyOver:false, sortKey:null, sortDir:1};
+function isOver(c){ return !hasAlert(c,"黒字転換") && !hasAlert(c,"赤字転落") && !isNil(c.og) && c.og>=state.thresh; }
 
 function isNil(v){ return v===null||v===undefined; }
 function fmtSigned(v){ return isNil(v) ? "—" : (v>0?"+":"")+v+"%"; }
@@ -513,6 +523,7 @@ function renderCards(){
     var passFilter = state.filter==="all" || !!cats[state.filter];
     var passQuery = !state.query || c.name.toLowerCase().indexOf(state.query)>-1 || c.code.indexOf(state.query)>-1;
     if(!passFilter||!passQuery) return;
+    if(state.onlyOver && !isOver(c)) return;
     shown++;
     var sev=sevOf(c);
     var reasons=c.alerts.map(function(a){
@@ -522,13 +533,13 @@ function renderCards(){
     var threshNote, over=false;
     if(hasAlert(c,"黒字転換")||hasAlert(c,"赤字転落")) threshNote="率ではなく状態で判定";
     else if(isNil(c.og)) threshNote="前期比データなし（状態・水準で判定）";
-    else if(c.og>=state.thresh){ threshNote="しきい値（+"+state.thresh+"%）を超過"; over=true; }
+    else if(isOver(c)){ threshNote="営業利益の伸びがしきい値（+"+state.thresh+"%）を超過"; over=true; }
     else threshNote="営業利益の伸びはしきい値未満";
     var ogCell = hasAlert(c,"黒字転換") ? '<b class="st">黒字転換</b>' : '<b class="num '+cls(c.og)+'">'+fmtSigned(c.og)+'</b>';
-    var el=document.createElement("article"); el.className="wc sev-"+sev+(DELISTED[c.code]?" is-dl":"");
+    var el=document.createElement("article"); el.className="wc sev-"+sev+(DELISTED[c.code]?" is-dl":"")+(over?" over":"");
     el.innerHTML =
       '<div class="wc-head"><div><h3>'+c.name+dlBadge(c)+'</h3><div class="code"><b>'+c.code+'</b>　'+c.disc+' 開示・'+c.ptype+'</div></div>'+
-        '<span class="sev '+sev+'">'+CAT_LABEL[sev]+'</span></div>'+
+        '<div class="sevs"><span class="sev '+sev+'">'+CAT_LABEL[sev]+'</span>'+(over?'<span class="ov">しきい値超え</span>':'')+'</div></div>'+
       '<div class="wc-body"><ul class="reasons">'+reasons+'</ul>'+
       (DELISTED[c.code]?'<p class="dl-note">'+DELISTED[c.code]+' に上場廃止。以下は上場廃止前の最終開示です。</p>':'')+
       '<div class="metrics">'+
@@ -541,7 +552,8 @@ function renderCards(){
     grid.appendChild(el);
   });
   document.getElementById("empty").style.display = shown? "none":"block";
-  document.getElementById("hitCount").innerHTML = "表示中 <b>"+shown+"社</b> ／ Watch List "+WATCH.length+"社（アラート"+ALERT_TOTAL+"件）";
+  var ovW=WATCH.filter(isOver).length, ovA=COMPANIES.filter(isOver).length;
+  document.getElementById("hitCount").innerHTML = "営業利益 +"+state.thresh+"%以上：注目リスト <b>"+ovW+"社</b>（全33社では "+ovA+"社）<br>表示中 "+shown+"社 ／ Watch List "+WATCH.length+"社（アラート"+ALERT_TOTAL+"件）";
   grid.querySelectorAll(".detail-btn").forEach(function(b){
     b.addEventListener("click", function(){ openDetail(b.getAttribute("data-code")); });
   });
@@ -572,7 +584,7 @@ function renderTable(){
       '<td data-l="銘柄"><span class="nm">'+c.name+'</span>'+dlBadge(c)+'</td>'+
       '<td data-l="コード"><span class="cd">'+c.code+'</span></td>'+
       '<td data-l="売上 前期比" class="'+cls(c.sg)+'">'+fmtSigned(c.sg)+'</td>'+
-      '<td data-l="営業利益 前期比" class="'+(hasAlert(c,"黒字転換")?"st-turn":cls(c.og))+'">'+(hasAlert(c,"黒字転換")?"黒字転換":fmtSigned(c.og))+'</td>'+
+      '<td data-l="営業利益 前期比" class="'+(hasAlert(c,"黒字転換")?"st-turn":cls(c.og))+(isOver(c)?" og-over":"")+'">'+(hasAlert(c,"黒字転換")?"黒字転換":fmtSigned(c.og))+'</td>'+
       '<td data-l="営業利益率">'+(isNil(c.margin)?"—":c.margin+"%")+'</td>'+
       '<td data-l="判定">'+judge+'</td>';
     tb.appendChild(tr);
@@ -587,11 +599,12 @@ document.querySelectorAll(".chip").forEach(function(ch){
     renderCards();
   });
 });
+document.getElementById("onlyOver").addEventListener("change", function(e){ state.onlyOver=e.target.checked; renderCards(); });
 document.getElementById("search").addEventListener("input", function(e){ state.query=e.target.value.trim().toLowerCase(); renderCards(); });
 document.getElementById("thresh").addEventListener("input", function(e){
   state.thresh=parseInt(e.target.value,10);
   document.getElementById("threshVal").textContent="+"+state.thresh+"%";
-  renderCards();
+  renderCards(); renderTable();
 });
 document.querySelectorAll("#tbl th").forEach(function(th){
   th.addEventListener("click", function(){
