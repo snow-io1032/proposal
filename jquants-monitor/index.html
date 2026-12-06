@@ -93,8 +93,15 @@ h2{font-size:21px;margin:0;color:var(--navy);font-weight:700;letter-spacing:.02e
 .range-row{display:flex;align-items:center;gap:10px}
 .range-row input{flex:1;accent-color:var(--accent);min-height:32px}
 .range-row .mm{font-size:11px;color:var(--muted)}
-.hit{margin-top:8px;font-size:12.5px;color:var(--muted)}
-.hit b{color:var(--ink)}
+.hit{margin-top:8px;font-size:13px;color:var(--ink2)}
+.hit b{color:var(--green);font-size:15px}
+.only{display:flex!important;align-items:center;gap:8px;margin:10px 0 0!important;font-size:13px;cursor:pointer}
+.only input{width:18px;height:18px;accent-color:var(--accent)}
+.tnote{margin:8px 0 0;font-size:11.5px;color:var(--muted);line-height:1.6}
+.ov{flex:none;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;white-space:nowrap;color:#fff;background:var(--green)}
+.sevs{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.wc.over{box-shadow:0 0 0 2px var(--green-line),var(--shadow)}
+td.og-over{background:var(--green-soft)!important;box-shadow:inset 3px 0 0 var(--green)}
 
 /* Controls */
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
@@ -144,6 +151,11 @@ h2{font-size:21px;margin:0;color:var(--navy);font-weight:700;letter-spacing:.02e
 .wc-body{padding-bottom:2px}
 .detail-btn{border:1px solid var(--line2);color:var(--accent);background:var(--surface);border-radius:6px;padding:6px 12px;font-weight:700;font-size:12.5px;min-height:36px}
 .detail-btn:hover{background:var(--accent-soft);border-color:var(--accent)}
+.dl{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#5b6472;border-radius:4px;padding:1px 7px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.dl-note{margin:10px 18px 0 20px;font-size:12px;color:var(--ink2);background:#eef0f3;border-radius:6px;padding:6px 10px}
+.wc.is-dl{opacity:.92}
+.wc.is-dl::before{background:repeating-linear-gradient(180deg,#8a93a1 0 6px,transparent 6px 10px)}
+@media(max-width:600px){.dl-note{margin:10px 14px 0 18px}}
 .empty{display:none;background:var(--surface);border:1px dashed var(--line2);border-radius:var(--radius);padding:24px;text-align:center;color:var(--muted)}
 
 /* ===== Table ===== */
@@ -318,7 +330,7 @@ dialog::backdrop{background:rgba(15,39,66,.55)}
   <div class="sec-head"><span class="sec-no">01</span><h2 id="brief-h">Watch List（注目リスト）</h2></div>
   <p class="sub">スプレッドシート「J-Quants 短信モニター」の Watch List（2026年12月6日時点）そのままの表示です。33社の最新サマリーに判定ルールを当て、アラートが発生した17社（全21件）をカードにしました。各社の対象は直近の開示で、開示日は銘柄により異なります。運用が始まれば、このリストが毎朝届きます。カードの「数字の詳細」から、全社の実数を確認できます。</p>
 
-  <p class="notice"><span class="ic" aria-hidden="true">!</span><span><b>対象外の2社について</b>：CTC（4739）と一休（2450）は、J-Quants の短信APIにデータが無いため、33社には含まれていません。監視リスト自体は35社で、この2社は別ルートでの取得が課題として残っています。</span></p>
+  <p class="notice"><span class="ic" aria-hidden="true">!</span><span><b>上場廃止銘柄について</b>：監視リスト35社のうち、CTC（4739、2023年12月1日上場廃止）と一休（2450、2016年3月14日上場廃止）は上場廃止済みで新たな短信が出ないため、33社には含まれていません。また、33社のうちカオナビ（4435）・NTTデータグループ（9613）・ブレインパッド（3655）も上場廃止済みです。この3社は上場廃止前の最終開示をそのまま表示し、「上場廃止」と明示しています。</span></p>
 
   <div class="overview">
     <div class="panel">
@@ -330,6 +342,8 @@ dialog::backdrop{background:rgba(15,39,66,.55)}
       <label for="thresh"><strong>判定のしきい値</strong>：営業利益の前期比が <b id="threshVal">+50%</b> 以上を「急改善」とする</label>
       <div class="range-row"><span class="mm">+10%</span><input type="range" id="thresh" min="10" max="200" step="10" value="50"><span class="mm">+200%</span></div>
       <div class="hit" id="hitCount" aria-live="polite"></div>
+      <label class="only"><input type="checkbox" id="onlyOver"> しきい値を超えた銘柄だけ表示</label>
+      <p class="tnote">※ カードのアラート（利益急伸など）はスプレッドシートの判定結果です。このスライダーでは、しきい値を変えたときに該当する銘柄を画面上で確かめられます。</p>
     </div>
   </div>
 
@@ -430,7 +444,7 @@ dialog::backdrop{background:rgba(15,39,66,.55)}
 
 <footer>
   <div class="wrap">
-    <p class="disc">本ページは商品化検討のための試作デモです。表示している33社の増減率・利益率は、J-Quantsから取得した実際の短信データに基づきます（2026年12月6日時点）。CTC（4739）と一休（2450）は短信APIにデータが無いため含まれていません。本ページの内容は投資推奨ではありません。判定は機械的な条件抽出であり、投資判断は利用者ご自身で行ってください。</p>
+    <p class="disc">本ページは商品化検討のための試作デモです。表示している33社の増減率・利益率は、J-Quantsから取得した実際の短信データに基づきます（2026年12月6日時点）。CTC（4739）と一休（2450）は上場廃止済みのため含まれていません。カオナビ（4435）・NTTデータグループ（9613）・ブレインパッド（3655）は上場廃止済みで、上場廃止前の最終開示を表示しています。本ページの内容は投資推奨ではありません。判定は機械的な条件抽出であり、投資判断は利用者ご自身で行ってください。</p>
     <p>データ出典：J-Quants（株式会社JPX総研が提供するAPIサービス）／ 連携中の実スプレッドシート：「J-Quants 短信モニター」（開示履歴・最新サマリー）</p>
   </div>
 </footer>
@@ -450,11 +464,16 @@ dialog::backdrop{background:rgba(15,39,66,.55)}
 <script>
 var COMPANIES = [{"code": "2327", "name": "日鉄ソリューションズ", "sec": "A", "disc": "2026-07-30", "ptype": "1Q", "pend": "2026-06-30", "sales": 93660000000.0, "sg": 13.3, "op": 9228000000.0, "og": 8.8, "margin": 9.9, "np": 5207000000.0, "ng": 1.9, "eps": "28.46", "fsales": 419000000000.0, "prog": 22.4, "fop": 48500000000.0, "div": "87", "alerts": []}, {"code": "2371", "name": "カカクコム", "sec": "C", "disc": "2026-08-05", "ptype": "1Q", "pend": "2026-06-30", "sales": 25700000000.0, "sg": 17.0, "op": 6884000000.0, "og": -5.9, "margin": 26.8, "np": 4689000000.0, "ng": -6.7, "eps": "23.7", "fsales": 114500000000.0, "prog": 22.4, "fop": 30800000000.0, "div": "0", "alerts": []}, {"code": "2440", "name": "ぐるなび", "sec": "C", "disc": "2026-08-03", "ptype": "1Q", "pend": "2026-06-30", "sales": 3378000000.0, "sg": 9.6, "op": -12000000.0, "og": -148.0, "margin": -0.4, "np": 24000000.0, "ng": -52.9, "eps": "0.44", "fsales": 15100000000.0, "prog": 22.4, "fop": -830000000.0, "div": "0", "alerts": [["赤字転落", "営業利益が黒字から赤字へ"]]}, {"code": "2484", "name": "出前館", "sec": "C", "disc": "2026-07-15", "ptype": "3Q", "pend": "2026-05-31", "sales": 28290000000.0, "sg": -6.2, "op": -6370000000.0, "og": 107.2, "margin": -22.5, "np": -6339000000.0, "ng": 103.6, "eps": "-56.89", "fsales": 39200000000.0, "prog": 72.2, "fop": -7900000000.0, "div": "0", "alerts": []}, {"code": "2492", "name": "インフォマート", "sec": "C", "disc": "2026-07-31", "ptype": "2Q", "pend": "2026-06-30", "sales": 9989000000.0, "sg": 11.0, "op": 2119000000.0, "og": 49.1, "margin": 21.2, "np": 1169000000.0, "ng": 37.9, "eps": "4.62", "fsales": 21348000000.0, "prog": 46.8, "fop": 5000000000.0, "div": "6.58", "alerts": []}, {"code": "3180", "name": "ビューティガレージ", "sec": "C", "disc": "2026-09-09", "ptype": "1Q", "pend": "2026-07-31", "sales": 10250000000.0, "sg": 13.7, "op": 475000000.0, "og": 98.7, "margin": 4.6, "np": 273000000.0, "ng": 68.5, "eps": "21.79", "fsales": 43153000000.0, "prog": 23.8, "fop": 2217000000.0, "div": "18", "alerts": [["利益急伸", "営業利益 前期比 +98.7%"]]}, {"code": "3626", "name": "TIS", "sec": "A", "disc": "2026-07-30", "ptype": "1Q", "pend": "2026-06-30", "sales": 150111000000.0, "sg": 7.0, "op": 18347000000.0, "og": 12.2, "margin": 12.2, "np": 14409000000.0, "ng": 15.1, "eps": "67.41", "fsales": 620000000000.0, "prog": 24.2, "fop": 81000000000.0, "div": "90", "alerts": []}, {"code": "3655", "name": "ブレインパッド", "sec": "A", "disc": "2026-02-13", "ptype": "2Q", "pend": "2025-12-31", "sales": 5867000000.0, "sg": 0.3, "op": 425000000.0, "og": -56.8, "margin": 7.2, "np": -270000000.0, "ng": -139.1, "eps": "-12.95", "fsales": 13500000000.0, "prog": 43.5, "fop": 1750000000.0, "div": "0", "alerts": [["大幅減益", "営業利益 前期比 -56.8%"]]}, {"code": "3923", "name": "ラクス", "sec": "B", "disc": "2026-08-14", "ptype": "1Q", "pend": "2026-06-30", "sales": 14210000000.0, "sg": 0.9, "op": 4756000000.0, "og": 30.1, "margin": 33.5, "np": 14631000000.0, "ng": 313.7, "eps": "41.32", "fsales": 59700000000.0, "prog": 23.8, "fop": 20500000000.0, "div": "8", "alerts": [["高利益率", "営業利益率 33.5%"]]}, {"code": "3926", "name": "オープンドア", "sec": "C", "disc": "2026-08-07", "ptype": "1Q", "pend": "2026-06-30", "sales": 578000000.0, "sg": 1.8, "op": -16000000.0, "og": -77.8, "margin": -2.8, "np": -29000000.0, "ng": -67.0, "eps": "-0.94", "fsales": null, "prog": null, "fop": null, "div": "0", "alerts": []}, {"code": "3963", "name": "シンクロ・フード", "sec": "C", "disc": "2026-08-14", "ptype": "1Q", "pend": "2026-06-30", "sales": 1902000000.0, "sg": 101.7, "op": 103000000.0, "og": -43.7, "margin": 5.4, "np": 15000000.0, "ng": -87.8, "eps": "0.55", "fsales": 7500000000.0, "prog": 25.4, "fop": 332000000.0, "div": "15", "alerts": [["売上急伸", "売上 前期比 +101.7%"], ["増収減益", "売上 +101.7% / 営業利益 -43.7%"], ["大幅減益", "営業利益 前期比 -43.7%"]]}, {"code": "3993", "name": "PKSHA Technology", "sec": "A", "disc": "2026-08-13", "ptype": "3Q", "pend": "2026-06-30", "sales": 28337000000.0, "sg": 84.1, "op": 4678375000.0, "og": 0.9, "margin": 16.5, "np": 2632000000.0, "ng": -2.6, "eps": "84.82", "fsales": 35000000000.0, "prog": 81.0, "fop": null, "div": "10", "alerts": [["売上急伸", "売上 前期比 +84.1%"]]}, {"code": "3994", "name": "マネーフォワード", "sec": "B", "disc": "2026-07-13", "ptype": "2Q", "pend": "2026-05-31", "sales": 28992000000.0, "sg": 24.8, "op": -209000000.0, "og": -86.9, "margin": -0.7, "np": 553000000.0, "ng": -125.2, "eps": "10", "fsales": null, "prog": null, "fop": null, "div": "0", "alerts": []}, {"code": "4011", "name": "ヘッドウォータース", "sec": "A", "disc": "2026-08-14", "ptype": "2Q", "pend": "2026-06-30", "sales": 3351000000.0, "sg": 104.7, "op": 271000000.0, "og": -1229.2, "margin": 8.1, "np": -191000000.0, "ng": 267.3, "eps": "-41.66", "fsales": 8555000000.0, "prog": 39.2, "fop": 753000000.0, "div": "0", "alerts": [["黒字転換", "営業利益が赤字から黒字へ"], ["売上急伸", "売上 前期比 +104.7%"]]}, {"code": "4307", "name": "野村総合研究所", "sec": "A", "disc": "2026-07-30", "ptype": "1Q", "pend": "2026-06-30", "sales": 210455000000.0, "sg": 7.5, "op": 41711000000.0, "og": 12.0, "margin": 19.8, "np": 29214000000.0, "ng": 12.4, "eps": "51.42", "fsales": 850000000000.0, "prog": 24.8, "fop": 175000000000.0, "div": "84", "alerts": []}, {"code": "4397", "name": "チームスピリット", "sec": "B", "disc": "2026-07-15", "ptype": "3Q", "pend": "2026-05-31", "sales": 4432000000.0, "sg": 24.6, "op": 431000000.0, "og": 60.8, "margin": 9.7, "np": 294000000.0, "ng": 30.7, "eps": "18.65", "fsales": 5700000000.0, "prog": 77.8, "fop": 430000000.0, "div": "0", "alerts": [["利益急伸", "営業利益 前期比 +60.8%"]]}, {"code": "4431", "name": "スマレジ", "sec": "B", "disc": "2026-06-12", "ptype": "FY", "pend": "2026-04-30", "sales": 13345000000.0, "sg": 20.6, "op": 3216000000.0, "og": 35.4, "margin": 24.1, "np": 2228000000.0, "ng": 35.9, "eps": "115.71", "fsales": null, "prog": null, "fop": null, "div": "24", "alerts": []}, {"code": "4435", "name": "カオナビ", "sec": "B", "disc": "2025-05-13", "ptype": "FY", "pend": "2025-03-31", "sales": 9517000000.0, "sg": null, "op": 536000000.0, "og": null, "margin": 5.6, "np": 295000000.0, "ng": null, "eps": "25.37", "fsales": null, "prog": null, "fop": null, "div": "0", "alerts": []}, {"code": "4443", "name": "Sansan", "sec": "B", "disc": "2026-07-13", "ptype": "FY", "pend": "2026-05-31", "sales": 53761000000.0, "sg": 24.4, "op": 8185000000.0, "og": 192.3, "margin": 15.2, "np": 6778000000.0, "ng": 1498.6, "eps": "53.58", "fsales": null, "prog": null, "fop": null, "div": "2.5", "alerts": [["利益急伸", "営業利益 前期比 +192.3%"]]}, {"code": "4448", "name": "kubell", "sec": "B", "disc": "2026-08-14", "ptype": "2Q", "pend": "2026-06-30", "sales": 5276000000.0, "sg": 16.4, "op": 556000000.0, "og": 280.8, "margin": 10.5, "np": 490000000.0, "ng": -3600.0, "eps": "11.63", "fsales": null, "prog": null, "fop": null, "div": "0", "alerts": [["利益急伸", "営業利益 前期比 +280.8%"]]}, {"code": "4478", "name": "freee", "sec": "B", "disc": "2026-08-13", "ptype": "FY", "pend": "2026-06-30", "sales": 42441000000.0, "sg": 27.6, "op": 1091000000.0, "og": 78.9, "margin": 2.6, "np": 1077000000.0, "ng": -21.4, "eps": "18.2", "fsales": null, "prog": null, "fop": null, "div": "0", "alerts": [["利益急伸", "営業利益 前期比 +78.9%"]]}, {"code": "4722", "name": "フューチャー", "sec": "A", "disc": "2026-07-29", "ptype": "2Q", "pend": "2026-06-30", "sales": 38322000000.0, "sg": 7.5, "op": 7379000000.0, "og": 3.8, "margin": 19.3, "np": 5165000000.0, "ng": 13.0, "eps": "58.24", "fsales": 80600000000.0, "prog": 47.5, "fop": 17500000000.0, "div": "24", "alerts": []}, {"code": "4733", "name": "オービックビジネスコンサルタント", "sec": "B", "disc": "2026-07-22", "ptype": "1Q", "pend": "2026-06-30", "sales": 13831000000.0, "sg": 13.8, "op": 6577000000.0, "og": 18.1, "margin": 47.6, "np": 4877000000.0, "ng": 19.7, "eps": "64.89", "fsales": 57500000000.0, "prog": 24.1, "fop": 26500000000.0, "div": "130", "alerts": [["高利益率", "営業利益率 47.6%"]]}, {"code": "4776", "name": "サイボウズ", "sec": "B", "disc": "2026-08-13", "ptype": "2Q", "pend": "2026-06-30", "sales": 20780000000.0, "sg": 16.1, "op": 5963000000.0, "og": 15.5, "margin": 28.7, "np": 4067000000.0, "ng": 17.5, "eps": "88.16", "fsales": 42168000000.0, "prog": 49.3, "fop": 10514000000.0, "div": "50", "alerts": []}, {"code": "4812", "name": "電通総研", "sec": "A", "disc": "2026-07-29", "ptype": "2Q", "pend": "2026-06-30", "sales": 88649000000.0, "sg": 10.5, "op": 12342000000.0, "og": 15.8, "margin": 13.9, "np": 8888000000.0, "ng": 15.7, "eps": "45.54", "fsales": 182000000000.0, "prog": 48.7, "fop": 25500000000.0, "div": "45", "alerts": []}, {"code": "6088", "name": "シグマクシス・ホールディングス", "sec": "A", "disc": "2026-08-04", "ptype": "1Q", "pend": "2026-06-30", "sales": 5612000000.0, "sg": -10.1, "op": 1228000000.0, "og": -24.1, "margin": 21.9, "np": 882000000.0, "ng": -21.0, "eps": "10.85", "fsales": 25300000000.0, "prog": 22.2, "fop": 6600000000.0, "div": "26", "alerts": [["減収減益", "売上 -10.1% / 営業利益 -24.1%"]]}, {"code": "6191", "name": "エアトリ", "sec": "C", "disc": "2026-08-14", "ptype": "3Q", "pend": "2026-06-30", "sales": 27126000000.0, "sg": 35.4, "op": 3170000000.0, "og": 18.0, "margin": 11.7, "np": 2184000000.0, "ng": 34.6, "eps": "96.93", "fsales": 34000000000.0, "prog": 79.8, "fop": 1500000000.0, "div": "", "alerts": [["売上急伸", "売上 前期比 +35.4%"]]}, {"code": "6532", "name": "ベイカレント", "sec": "A", "disc": "2026-07-15", "ptype": "1Q", "pend": "2026-05-31", "sales": 44576000000.0, "sg": 29.9, "op": 14481000000.0, "og": 18.6, "margin": 32.5, "np": 10733000000.0, "ng": 19.0, "eps": "70.99", "fsales": 190000000000.0, "prog": 23.5, "fop": 64800000000.0, "div": "130", "alerts": [["高利益率", "営業利益率 32.5%"]]}, {"code": "7048", "name": "ベルトラ", "sec": "C", "disc": "2026-08-14", "ptype": "2Q", "pend": "2026-06-30", "sales": 2082000000.0, "sg": -0.9, "op": -189000000.0, "og": 112.4, "margin": -9.1, "np": -251000000.0, "ng": 217.7, "eps": "-6.86", "fsales": 5000000000.0, "prog": 41.6, "fop": 380000000.0, "div": "0", "alerts": []}, {"code": "7356", "name": "Retty", "sec": "C", "disc": "2026-08-13", "ptype": "3Q", "pend": "2026-06-30", "sales": 1130000000.0, "sg": -7.9, "op": -17000000.0, "og": null, "margin": -1.5, "np": 54000000.0, "ng": -1000.0, "eps": "3.64", "fsales": 1496000000.0, "prog": 75.5, "fop": 10000000.0, "div": "0", "alerts": [["赤字転落", "営業利益が黒字から赤字へ"]]}, {"code": "9418", "name": "U-NEXTホールディングス", "sec": "C", "disc": "2026-07-13", "ptype": "3Q", "pend": "2026-05-31", "sales": 332320000000.0, "sg": 17.2, "op": 25233000000.0, "og": 4.2, "margin": 7.6, "np": 12919000000.0, "ng": -4.8, "eps": "71.63", "fsales": 424000000000.0, "prog": 78.4, "fop": 33500000000.0, "div": "17", "alerts": []}, {"code": "9613", "name": "NTTデータグループ", "sec": "A", "disc": "2025-08-05", "ptype": "1Q", "pend": "2025-06-30", "sales": 1104369000000.0, "sg": null, "op": 57786000000.0, "og": null, "margin": 5.2, "np": 21085000000.0, "ng": null, "eps": "15.04", "fsales": 4936725000000.0, "prog": 22.4, "fop": 522037000000.0, "div": "", "alerts": []}, {"code": "9629", "name": "ピー・シー・エー", "sec": "B", "disc": "2026-07-21", "ptype": "1Q", "pend": "2026-06-30", "sales": 4332000000.0, "sg": 9.1, "op": 391000000.0, "og": -33.6, "margin": 9.0, "np": 207000000.0, "ng": -40.5, "eps": "10.33", "fsales": 18971000000.0, "prog": 22.8, "fop": 1267000000.0, "div": "40", "alerts": [["増収減益", "売上 +9.1% / 営業利益 -33.6%"], ["大幅減益", "営業利益 前期比 -33.6%"]]}];
 
+/* 上場状況（JPX公表の上場廃止日）。財務データは変更しない */
+var DELISTED = {"4435":"2025-06-11","9613":"2025-09-26","3655":"2026-03-17"};
+function dlBadge(c){ return DELISTED[c.code] ? '<span class="dl">上場廃止</span>' : ""; }
+
 var ALERT_CAT = {"利益急伸":"good","高利益率":"good","売上急伸":"good","黒字転換":"turn","赤字転落":"alert","大幅減益":"alert","増収減益":"alert","減収減益":"alert"};
 var CAT_LABEL = {alert:"要注意", turn:"黒字転換", good:"好調"};
 var CAT_DESC = {alert:"赤字転落・減益", turn:"赤字→黒字", good:"利益急伸・売上急伸・高利益率"};
 var CAT_RANK = {alert:0, turn:1, good:2};
-var state = {filter:"all", query:"", thresh:50, sortKey:null, sortDir:1};
+var state = {filter:"all", query:"", thresh:50, onlyOver:false, sortKey:null, sortDir:1};
+function isOver(c){ return !hasAlert(c,"黒字転換") && !hasAlert(c,"赤字転落") && !isNil(c.og) && c.og>=state.thresh; }
 
 function isNil(v){ return v===null||v===undefined; }
 function fmtSigned(v){ return isNil(v) ? "—" : (v>0?"+":"")+v+"%"; }
@@ -504,6 +523,7 @@ function renderCards(){
     var passFilter = state.filter==="all" || !!cats[state.filter];
     var passQuery = !state.query || c.name.toLowerCase().indexOf(state.query)>-1 || c.code.indexOf(state.query)>-1;
     if(!passFilter||!passQuery) return;
+    if(state.onlyOver && !isOver(c)) return;
     shown++;
     var sev=sevOf(c);
     var reasons=c.alerts.map(function(a){
@@ -513,14 +533,15 @@ function renderCards(){
     var threshNote, over=false;
     if(hasAlert(c,"黒字転換")||hasAlert(c,"赤字転落")) threshNote="率ではなく状態で判定";
     else if(isNil(c.og)) threshNote="前期比データなし（状態・水準で判定）";
-    else if(c.og>=state.thresh){ threshNote="しきい値（+"+state.thresh+"%）を超過"; over=true; }
+    else if(isOver(c)){ threshNote="営業利益の伸びがしきい値（+"+state.thresh+"%）を超過"; over=true; }
     else threshNote="営業利益の伸びはしきい値未満";
     var ogCell = hasAlert(c,"黒字転換") ? '<b class="st">黒字転換</b>' : '<b class="num '+cls(c.og)+'">'+fmtSigned(c.og)+'</b>';
-    var el=document.createElement("article"); el.className="wc sev-"+sev;
+    var el=document.createElement("article"); el.className="wc sev-"+sev+(DELISTED[c.code]?" is-dl":"")+(over?" over":"");
     el.innerHTML =
-      '<div class="wc-head"><div><h3>'+c.name+'</h3><div class="code"><b>'+c.code+'</b>　'+c.disc+' 開示・'+c.ptype+'</div></div>'+
-        '<span class="sev '+sev+'">'+CAT_LABEL[sev]+'</span></div>'+
+      '<div class="wc-head"><div><h3>'+c.name+dlBadge(c)+'</h3><div class="code"><b>'+c.code+'</b>　'+c.disc+' 開示・'+c.ptype+'</div></div>'+
+        '<div class="sevs"><span class="sev '+sev+'">'+CAT_LABEL[sev]+'</span>'+(over?'<span class="ov">しきい値超え</span>':'')+'</div></div>'+
       '<div class="wc-body"><ul class="reasons">'+reasons+'</ul>'+
+      (DELISTED[c.code]?'<p class="dl-note">'+DELISTED[c.code]+' に上場廃止。以下は上場廃止前の最終開示です。</p>':'')+
       '<div class="metrics">'+
         '<div class="metric"><span>売上 前期比</span><b class="num '+cls(c.sg)+'">'+fmtSigned(c.sg)+'</b></div>'+
         '<div class="metric"><span>営業利益 前期比</span>'+ogCell+'</div>'+
@@ -531,7 +552,8 @@ function renderCards(){
     grid.appendChild(el);
   });
   document.getElementById("empty").style.display = shown? "none":"block";
-  document.getElementById("hitCount").innerHTML = "表示中 <b>"+shown+"社</b> ／ Watch List "+WATCH.length+"社（アラート"+ALERT_TOTAL+"件）";
+  var ovW=WATCH.filter(isOver).length, ovA=COMPANIES.filter(isOver).length;
+  document.getElementById("hitCount").innerHTML = "営業利益 +"+state.thresh+"%以上：注目リスト <b>"+ovW+"社</b>（全33社では "+ovA+"社）<br>表示中 "+shown+"社 ／ Watch List "+WATCH.length+"社（アラート"+ALERT_TOTAL+"件）";
   grid.querySelectorAll(".detail-btn").forEach(function(b){
     b.addEventListener("click", function(){ openDetail(b.getAttribute("data-code")); });
   });
@@ -559,10 +581,10 @@ function renderTable(){
     var tr=document.createElement("tr");
     var judge = c.alerts.length ? c.alerts.map(function(a){ return '<span class="mt '+catOf(a[0])+'">'+a[0]+'</span>'; }).join("") : '<span class="dash">—</span>';
     tr.innerHTML =
-      '<td data-l="銘柄"><span class="nm">'+c.name+'</span></td>'+
+      '<td data-l="銘柄"><span class="nm">'+c.name+'</span>'+dlBadge(c)+'</td>'+
       '<td data-l="コード"><span class="cd">'+c.code+'</span></td>'+
       '<td data-l="売上 前期比" class="'+cls(c.sg)+'">'+fmtSigned(c.sg)+'</td>'+
-      '<td data-l="営業利益 前期比" class="'+(hasAlert(c,"黒字転換")?"st-turn":cls(c.og))+'">'+(hasAlert(c,"黒字転換")?"黒字転換":fmtSigned(c.og))+'</td>'+
+      '<td data-l="営業利益 前期比" class="'+(hasAlert(c,"黒字転換")?"st-turn":cls(c.og))+(isOver(c)?" og-over":"")+'">'+(hasAlert(c,"黒字転換")?"黒字転換":fmtSigned(c.og))+'</td>'+
       '<td data-l="営業利益率">'+(isNil(c.margin)?"—":c.margin+"%")+'</td>'+
       '<td data-l="判定">'+judge+'</td>';
     tb.appendChild(tr);
@@ -577,11 +599,12 @@ document.querySelectorAll(".chip").forEach(function(ch){
     renderCards();
   });
 });
+document.getElementById("onlyOver").addEventListener("change", function(e){ state.onlyOver=e.target.checked; renderCards(); });
 document.getElementById("search").addEventListener("input", function(e){ state.query=e.target.value.trim().toLowerCase(); renderCards(); });
 document.getElementById("thresh").addEventListener("input", function(e){
   state.thresh=parseInt(e.target.value,10);
   document.getElementById("threshVal").textContent="+"+state.thresh+"%";
-  renderCards();
+  renderCards(); renderTable();
 });
 document.querySelectorAll("#tbl th").forEach(function(th){
   th.addEventListener("click", function(){
@@ -597,7 +620,7 @@ function openDetail(code){
   COMPANIES.forEach(function(x){ if(x.code===code) c=x; });
   if(!c) return;
   document.getElementById("dlgCode").textContent=c.code+" ／ セクター "+c.sec;
-  document.getElementById("dlgTitle").textContent=c.name+" — 数字の詳細";
+  document.getElementById("dlgTitle").textContent=c.name+" — 数字の詳細"+(DELISTED[c.code]?"（"+DELISTED[c.code]+" 上場廃止）":"");
   document.getElementById("dlgSub").textContent=c.disc+" 開示・"+c.ptype+"（対象期間末："+c.pend+"）／ J-Quants 短信サマリー";
   var ogDisp = hasAlert(c,"黒字転換") ? fmtMoney(c.op)+"（黒字転換のため増減率は表示しません）" : fmtMoney(c.op)+"（前期比 "+fmtSigned(c.og)+"）";
   var kv=[
