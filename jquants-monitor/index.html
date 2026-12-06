@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>保有銘柄 短信モニター（試作デモ）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f5f3; --surface:#ffffff; --surface2:#eef1ee; --ink:#17211c; --muted:#5b6b62; --line:#dde3dd;
+  --navy:#132a3a; --teal:#0d7a67; --teal-soft:#e2f2ed; --amber:#9a6a12; --amber-soft:#fdf0d3; --red:#b42318; --red-soft:#fdecea; --green:#137547; --green-soft:#e6f4ea;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0e1512; --surface:#16211c; --surface2:#1d2c25; --ink:#e8efe a; --ink:#e9f0eb; --muted:#9db0a6; --line:#2a3a32; --navy:#dbeafe; --teal:#3ec6ab; --teal-soft:#12352e; --amber:#e8b84b; --amber-soft:#3a2f12; --red:#ff8a7a; --red-soft:#3d1a16; --green:#5fd68f; --green-soft:#143324; }
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+a{color:var(--teal)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 64px}
+button,[role="button"],select,input{min-height:40px}
+button{cursor:pointer;font-family:inherit}
+
+/* Hero */
+.hero{background:var(--navy);color:#eef6f2;margin:0 -20px;padding:34px 20px 28px}
+@media(prefers-color-scheme:dark){.hero{background:#0a1f2e}}
+.hero-inner{max-width:1120px;margin:0 auto}
+.hero .kicker{font-size:12px;letter-spacing:.14em;font-weight:700;color:#7fd8c3;text-transform:uppercase}
+.hero h1{font-family:"Noto Serif JP",serif;font-size:clamp(26px,5vw,40px);line-height:1.25;margin:10px 0 10px;font-weight:900}
+.hero p{margin:0;color:#c6d8d0;max-width:720px;font-size:15px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pill{border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 12px;font-size:12.5px;color:#e6f2ec}
+.pill strong{color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:14px}
+.stat b{display:block;font-size:24px;line-height:1.1;color:#fff}
+.stat span{font-size:12px;color:#a9c4b8}
+
+/* Sections */
+section{margin-top:36px}
+h2{font-family:"Noto Serif JP",serif;font-size:22px;margin:0 0 6px}
+.sub{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+
+/* Controls */
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.search{flex:1;min-width:180px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:14px}
+.slider-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:13.5px}
+.slider-row input[type=range]{flex:1;min-width:160px;accent-color:var(--teal)}
+
+/* Highlight cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.hl{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:8px}
+.hl-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hl h3{margin:0;font-size:17px}
+.code{color:var(--muted);font-size:12.5px;font-weight:700}
+.tag{font-size:11.5px;font-weight:900;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.tag.good{background:var(--green-soft);color:var(--green)}
+.tag.alert{background:var(--red-soft);color:var(--red)}
+.tag.turn{background:var(--amber-soft);color:var(--amber)}
+.tag.grow{background:var(--teal-soft);color:var(--teal)}
+.hl .big{font-size:26px;font-weight:900;line-height:1.2}
+.hl .desc{font-size:13.5px;color:var(--muted);margin:0;flex:1}
+.hl .nums{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;border-top:1px dashed var(--line);padding-top:10px}
+.hl .nums b{display:block;font-size:15px}
+.detail-btn{align-self:flex-start;border:1px solid var(--teal);color:var(--teal);background:transparent;border-radius:9px;padding:8px 14px;font-weight:700;font-size:13px}
+.empty{display:none;background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted)}
+
+/* Table */
+.table-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:11px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--surface2);font-size:12px;color:var(--muted);cursor:pointer;user-select:none}
+th:first-child,td:first-child{text-align:left}
+th:nth-child(2),td:nth-child(2){text-align:left}
+tr:last-child td{border-bottom:none}
+.pos{color:var(--green);font-weight:700}.neg{color:var(--red);font-weight:700}
+@media(max-width:720px){
+  .table-wrap{border:none;background:transparent;overflow:visible}
+  table,thead,tbody,tr,td{display:block}
+  thead{display:none}
+  tr{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:8px 6px}
+  td{border:none;display:flex;justify-content:space-between;gap:16px;padding:6px 12px;white-space:normal;text-align:right}
+  td::before{content:attr(data-l);color:var(--muted);font-size:12px;text-align:left}
+  td:first-child{font-weight:900;font-size:15px}
+}
+
+/* Flow */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:820px){.flow{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.flow{grid-template-columns:1fr}}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.step .n{font-size:11px;font-weight:900;letter-spacing:.1em;color:var(--teal)}
+.step h3{margin:6px 0 4px;font-size:15px}
+.step p{margin:0;font-size:13px;color:var(--muted)}
+.arrow-note{text-align:center;color:var(--muted);font-size:12px;margin-top:8px}
+
+/* Rules */
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.rules{grid-template-columns:1fr}}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.rule h3{margin:0 0 8px;font-size:15px}
+.rule ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--muted)}
+.rule li{margin-bottom:5px}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--surface2);border-radius:6px;padding:1px 6px;color:var(--ink)}
+.translate{display:flex;gap:10px;align-items:flex-start;background:var(--amber-soft);border-radius:10px;padding:12px 14px;font-size:13.5px;margin-top:12px}
+.translate b{color:var(--amber)}
+
+/* Deep dive / modal */
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);max-width:640px;width:calc(100% - 32px);padding:0}
+dialog::backdrop{background:rgba(10,20,16,.55)}
+.modal-body{padding:22px}
+.modal-body h3{margin:0 0 2px;font-size:20px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:14px;font-size:14px}
+@media(max-width:520px){.kv{grid-template-columns:1fr}}
+.kv div{border-bottom:1px dashed var(--line);padding-bottom:6px}
+.kv span{display:block;font-size:11.5px;color:var(--muted)}
+.close-btn{margin-top:18px;background:var(--teal);color:#fff;border:none;border-radius:10px;padding:10px 20px;font-weight:700}
+.progress{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:4px}
+.progress i{display:block;height:100%;background:var(--teal)}
+
+/* Two col */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.list-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.list-card h3{margin:0 0 10px;font-size:16px}
+.list-card ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--muted)}
+.list-card li{margin-bottom:7px}
+.prompt{background:var(--surface2);border-radius:10px;padding:14px;font-size:13.5px;white-space:pre-wrap}
+.copy-btn{margin-top:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:8px 14px;font-weight:700;font-size:13px}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px}
+footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;font-size:12.5px;color:var(--muted)}
+.road{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13.5px}
+.road .r{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:700}
+.road .arr{color:var(--muted)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.exclude-note{background:var(--amber-soft);border-radius:10px;padding:12px 14px;font-size:13.5px;margin:0 0 16px}
+.exclude-note b{color:var(--amber)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="kicker">Tanshin Monitor — Prototype Demo</div>
+    <h1>決算短信を毎朝読み、<br>「見るべき数件」だけを理由つきで届ける。</h1>
+    <p>保有・監視銘柄の短信を J-Quants から自動取得し、前期比・利益率・会社予想への進捗率で機械的に判定。人には意味のある言葉に読み替えて、朝の注目リストとして提示します。これは金融機関への提案用に作った試作デモです。</p>
+    <div class="hero-meta">
+      <span class="pill">データ出典：<strong>J-Quants（JPX公式）短信サマリー</strong></span>
+      <span class="pill">データ時点：<strong>2026年12月6日</strong></span>
+      <span class="pill">状態：<strong>試作デモ（33社版・実データ）</strong></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>33社</b><span>監視対象（Latest Summary 取得済み）</span></div>
+      <div class="stat"><b>253件</b><span>蓄積した開示履歴（Disclosure History）</span></div>
+      <div class="stat"><b>21件</b><span>Watch List のアラート（17社に発生）</span></div>
+      <div class="stat"><b>約2,300銘柄</b><span>将来の拡張先（対象となる銘柄規模の目安）</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- Morning brief -->
+<section aria-labelledby="brief-h">
+  <h2 id="brief-h">Watch List（注目リスト）</h2>
+  <p class="sub">スプレッドシート「J-Quants 短信モニター」の Watch List（2026年12月6日時点）そのままの表示です。33社の最新サマリーに判定ルールを当て、アラートが発生した17社（全21件）をカードにしました。各社の対象は直近の開示で、開示日は銘柄により異なります。運用が始まれば、このリストが毎朝届きます。カードの「数字の詳細」から、全社の実数を確認できます。</p>
+
+  <p class="exclude-note"><b>対象外の2社について</b>：CTC（4739）と一休（2450）は、J-Quants の短信APIにデータが無いため、33社には含まれていません。監視リスト自体は35社で、この2社は別ルートでの取得が課題として残っています。</p>
+
+  <div class="slider-row">
+    <label for="thresh"><strong>判定のしきい値</strong>：営業利益の前期比が <b id="threshVal">+50%</b> 以上を「急改善」とする</label>
+    <input type="range" id="thresh" min="10" max="200" step="10" value="50">
+    <span id="hitCount" style="font-weight:700"></span>
+  </div>
+
+  <div class="controls" role="group" aria-label="絞り込み">
+    <button class="chip" data-filter="all" aria-pressed="true">すべて</button>
+    <button class="chip" data-filter="good" aria-pressed="false">好調・急改善</button>
+    <button class="chip" data-filter="alert" aria-pressed="false">アラート</button>
+    <button class="chip" data-filter="turn" aria-pressed="false">黒字転換</button>
+    <input class="search" id="search" type="search" placeholder="銘柄名・コードで検索" aria-label="銘柄検索">
+  </div>
+
+  <div class="grid" id="cards"></div>
+  <div class="empty" id="empty">条件に合う銘柄がありません。しきい値や絞り込みを変えてみてください。</div>
+</section>
+
+<!-- Table -->
+<section aria-labelledby="tbl-h">
+  <h2 id="tbl-h">最新サマリー（判断材料リスト）</h2>
+  <p class="sub">スプレッドシート「J-Quants 短信モニター」の Latest Summary（2026年12月6日時点）です。33社全社の直近開示を載せています。列見出しを押すと並び替えできます。未取得の項目は「—」としています。</p>
+  <div class="table-wrap">
+    <table id="tbl">
+      <thead><tr>
+        <th data-k="name">銘柄</th><th data-k="code">コード</th><th data-k="sg">売上 前期比</th><th data-k="og">営業利益 前期比</th><th data-k="margin">営業利益率</th><th data-k="judge">判定（Watch List）</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <p class="note">※ 前期が赤字の銘柄では増減率が意味を持たないため、率ではなく「黒字転換」という状態で表示します（下の「読み替えルール」参照）。</p>
+</section>
+
+<!-- How it works -->
+<section aria-labelledby="flow-h">
+  <h2 id="flow-h">仕組み</h2>
+  <p class="sub">データの取得・蓄積・判定・通知を分離し、表示画面は後から載せ替えられる設計にしています。</p>
+  <div class="flow">
+    <div class="step"><div class="n">STEP 1</div><h3>短信を一括取得</h3><p>J-Quants APIで、その日に開示された会社だけを日次で取得。全社分は初回のみ。</p></div>
+    <div class="step"><div class="n">STEP 2</div><h3>履歴として蓄積</h3><p>1開示＝1行で貯め続ける「開示履歴」が正本。四半期ごとの推移が資産になります。</p></div>
+    <div class="step"><div class="n">STEP 3</div><h3>機械的に判定</h3><p>前期比・利益率・進捗率に条件を当て、ヒットした銘柄だけを抽出。判断は人が行います。</p></div>
+    <div class="step"><div class="n">STEP 4</div><h3>朝、理由つきで通知</h3><p>「見るべき数件」を理由と一緒に提示。気になる1社は対話AI（MCP）で深掘りできます。</p></div>
+  </div>
+</section>
+
+<!-- Rules -->
+<section aria-labelledby="rule-h">
+  <h2 id="rule-h">判定ルールと「読み替え」</h2>
+  <p class="sub">数字をそのまま出すだけでは誤解を生みます。状態に応じて言葉に読み替えることが、この仕組みの核です。</p>
+  <div class="rules">
+    <div class="rule"><h3>抽出条件（Watch List のアラート種別）</h3><ul>
+      <li>営業利益の前期比が大きく伸びた → <span class="mono">利益急伸</span></li>
+      <li>売上の前期比が大きく伸びた → <span class="mono">売上急伸</span></li>
+      <li>営業利益率が高水準 → <span class="mono">高利益率</span></li>
+      <li>前期赤字 → 当期黒字 → <span class="mono">黒字転換</span></li>
+      <li>前期黒字 → 当期赤字 → <span class="mono">赤字転落</span></li>
+      <li>増収なのに減益／減収かつ減益／営業利益の大幅な減少 → <span class="mono">増収減益</span>／<span class="mono">減収減益</span>／<span class="mono">大幅減益</span></li>
+    </ul></div>
+    <div class="rule"><h3>なぜ読み替えが必要か</h3><ul>
+      <li>前期が赤字だと増減率は「−1,229%」のような無意味な数字になります</li>
+      <li>担当者が2,300銘柄を毎日目視するのは物理的に不可能です</li>
+      <li>「条件に当てはまった」という事実と「買うべき」という判断は別物として分けます</li>
+    </ul>
+    <div class="translate"><b>例</b><span>ヘッドウォータース（4011）：売上は前期比 +104.7%。営業利益の増減率は −1,229.2% と計算されますが、前期が赤字のため意味を持ちません。率ではなく「黒字転換」という状態で表示します。</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Deep dive + for institutions -->
+<section aria-labelledby="deep-h">
+  <h2 id="deep-h">気になる1社は、対話で深掘り</h2>
+  <p class="sub">一覧で「ん？」と思った会社は、J-Quants MCP経由で実データを取りながら理由まで調べられます。今回の33社では、伸びが際立つ Sansan／kubell／ベイカレント／freee の4社をこの方法で深掘り済みです。</p>
+  <div class="two">
+    <div class="list-card"><h3>そのまま使える聞き方</h3>
+      <div class="prompt" id="promptText">野村総合研究所（4307）について、J-Quantsから直近3年の売上・営業利益・純利益の推移を取得して。利益率が高い理由と、2026年3月期に営業利益が大きく動いた理由を、決算説明資料などの情報も合わせて説明して</div>
+      <button class="copy-btn" id="copyBtn">この聞き方をコピー</button>
+      <p class="note" id="copyMsg" aria-live="polite"></p>
+    </div>
+    <div class="list-card"><h3>金融機関に導入する際の前提</h3><ul>
+      <li><strong>保有リストは先方の環境内に置く</strong>：分析対象は公開データ（短信）に絞り、機密の保有情報とは環境を分けて照合します</li>
+      <li><strong>出すのは条件抽出と数字まで</strong>：投資推奨ではなく機械的な抽出結果の提示に留め、最終判断は担当者が行う設計です</li>
+      <li><strong>まずは1部署で試行</strong>：小さく始めて「毎朝見るべき数件が届く」効果を実績化し、横展開します</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- Roadmap -->
+<section aria-labelledby="road-h">
+  <h2 id="road-h">拡張の見通し</h2>
+  <p class="sub">履歴の構造はそのままに、対象社数だけを広げていけます。</p>
+  <div class="road">
+    <span class="r">現在：33社・履歴253件で運用</span><span class="arr">→</span>
+    <span class="r">数百社：日次は開示分のみ取得（数十件／日）</span><span class="arr">→</span>
+    <span class="r">約2,300銘柄：正本をDBへ移行、表示は載せ替え</span>
+  </div>
+  <p class="note">取得速度の目安：有料プラン（60回／分）なら300社で約5分、2,300社でも約40分。毎日の更新は開示した会社だけなので軽く済みます。</p>
+</section>
+
+<footer>
+  <p>本ページは商品化検討のための試作デモです。表示している33社の増減率・利益率は、J-Quantsから取得した実際の短信データに基づきます（2026年12月6日時点）。CTC（4739）と一休（2450）は短信APIにデータが無いため含まれていません。本ページの内容は投資推奨ではありません。判定は機械的な条件抽出であり、投資判断は利用者ご自身で行ってください。</p>
+  <p>データ出典：J-Quants（株式会社JPX総研が提供するAPIサービス）／ 連携中の実スプレッドシート：「J-Quants 短信モニター」（開示履歴・最新サマリー）</p>
+</footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <div class="modal-body">
+    <div class="code" id="dlgCode"></div>
+    <h3 id="dlgTitle"></h3>
+    <p class="sub" id="dlgSub" style="margin-bottom:0"></p>
+    <div class="kv" id="dlgKv"></div>
+    <button class="close-btn" id="dlgClose">閉じる</button>
+  </div>
+</dialog>
+
+<script>
+var COMPANIES = [{"code": "2327", "name": "日鉄ソリューションズ", "sec": "A", "disc": "2026-07-30", "ptype": "1Q", "pend": "2026-06-30", "sales": 93660000000.0, "sg": 13.3, "op": 9228000000.0, "og": 8.8, "margin": 9.9, "np": 5207000000.0, "ng": 1.9, "eps": "28.46", "fsales": 419000000000.0, "prog": 22.4, "fop": 48500000000.0, "div": "87", "alerts": []}, {"code": "2371", "name": "カカクコム", "sec": "C", "disc": "2026-08-05", "ptype": "1Q", "pend": "2026-06-30", "sales": 25700000000.0, "sg": 17.0, "op": 6884000000.0, "og": -5.9, "margin": 26.8, "np": 4689000000.0, "ng": -6.7, "eps": "23.7", "fsales": 114500000000.0, "prog": 22.4, "fop": 30800000000.0, "div": "0", "alerts": []}, {"code": "2440", "name": "ぐるなび", "sec": "C", "disc": "2026-08-03", "ptype": "1Q", "pend": "2026-06-30", "sales": 3378000000.0, "sg": 9.6, "op": -12000000.0, "og": -148.0, "margin": -0.4, "np": 24000000.0, "ng": -52.9, "eps": "0.44", "fsales": 15100000000.0, "prog": 22.4, "fop": -830000000.0, "div": "0", "alerts": [["赤字転落", "営業利益が黒字から赤字へ"]]}, {"code": "2484", "name": "出前館", "sec": "C", "disc": "2026-07-15", "ptype": "3Q", "pend": "2026-05-31", "sales": 28290000000.0, "sg": -6.2, "op": -6370000000.0, "og": 107.2, "margin": -22.5, "np": -6339000000.0, "ng": 103.6, "eps": "-56.89", "fsales": 39200000000.0, "prog": 72.2, "fop": -7900000000.0, "div": "0", "alerts": []}, {"code": "2492", "name": "インフォマート", "sec": "C", "disc": "2026-07-31", "ptype": "2Q", "pend": "2026-06-30", "sales": 9989000000.0, "sg": 11.0, "op": 2119000000.0, "og": 49.1, "margin": 21.2, "np": 1169000000.0, "ng": 37.9, "eps": "4.62", "fsales": 21348000000.0, "prog": 46.8, "fop": 5000000000.0, "div": "6.58", "alerts": []}, {"code": "3180", "name": "ビューティガレージ", "sec": "C", "disc": "2026-09-09", "ptype": "1Q", "pend": "2026-07-31", "sales": 10250000000.0, "sg": 13.7, "op": 475000000.0, "og": 98.7, "margin": 4.6, "np": 273000000.0, "ng": 68.5, "eps": "21.79", "fsales": 43153000000.0, "prog": 23.8, "fop": 2217000000.0, "div": "18", "alerts": [["利益急伸", "営業利益 前期比 +98.7%"]]}, {"code": "3626", "name": "TIS", "sec": "A", "disc": "2026-07-30", "ptype": "1Q", "pend": "2026-06-30", "sales": 150111000000.0, "sg": 7.0, "op": 18347000000.0, "og": 12.2, "margin": 12.2, "np": 14409000000.0, "ng": 15.1, "eps": "67.41", "fsales": 620000000000.0, "prog": 24.2, "fop": 81000000000.0, "div": "90", "alerts": []}, {"code": "3655", "name": "ブレインパッド", "sec": "A", "disc": "2026-02-13", "ptype": "2Q", "pend": "2025-12-31", "sales": 5867000000.0, "sg": 0.3, "op": 425000000.0, "og": -56.8, "margin": 7.2, "np": -270000000.0, "ng": -139.1, "eps": "-12.95", "fsales": 13500000000.0, "prog": 43.5, "fop": 1750000000.0, "div": "0", "alerts": [["大幅減益", "営業利益 前期比 -56.8%"]]}, {"code": "3923", "name": "ラクス", "sec": "B", "disc": "2026-08-14", "ptype": "1Q", "pend": "2026-06-30", "sales": 14210000000.0, "sg": 0.9, "op": 4756000000.0, "og": 30.1, "margin": 33.5, "np": 14631000000.0, "ng": 313.7, "eps": "41.32", "fsales": 59700000000.0, "prog": 23.8, "fop": 20500000000.0, "div": "8", "alerts": [["高利益率", "営業利益率 33.5%"]]}, {"code": "3926", "name": "オープンドア", "sec": "C", "disc": "2026-08-07", "ptype": "1Q", "pend": "2026-06-30", "sales": 578000000.0, "sg": 1.8, "op": -16000000.0, "og": -77.8, "margin": -2.8, "np": -29000000.0, "ng": -67.0, "eps": "-0.94", "fsales": null, "prog": null, "fop": null, "div": "0", "alerts": []}, {"code": "3963", "name": "シンクロ・フード", "sec": "C", "disc": "2026-08-14", "ptype": "1Q", "pend": "2026-06-30", "sales": 1902000000.0, "sg": 101.7, "op": 103000000.0, "og": -43.7, "margin": 5.4, "np": 15000000.0, "ng": -87.8, "eps": "0.55", "fsales": 7500000000.0, "prog": 25.4, "fop": 332000000.0, "div": "15", "alerts": [["売上急伸", "売上 前期比 +101.7%"], ["増収減益", "売上 +101.7% / 営業利益 -43.7%"], ["大幅減益", "営業利益 前期比 -43.7%"]]}, {"code": "3993", "name": "PKSHA Technology", "sec": "A", "disc": "2026-08-13", "ptype": "3Q", "pend": "2026-06-30", "sales": 28337000000.0, "sg": 84.1, "op": 4678375000.0, "og": 0.9, "margin": 16.5, "np": 2632000000.0, "ng": -2.6, "eps": "84.82", "fsales": 35000000000.0, "prog": 81.0, "fop": null, "div": "10", "alerts": [["売上急伸", "売上 前期比 +84.1%"]]}, {"code": "3994", "name": "マネーフォワード", "sec": "B", "disc": "2026-07-13", "ptype": "2Q", "pend": "2026-05-31", "sales": 28992000000.0, "sg": 24.8, "op": -209000000.0, "og": -86.9, "margin": -0.7, "np": 553000000.0, "ng": -125.2, "eps": "10", "fsales": null, "prog": null, "fop": null, "div": "0", "alerts": []}, {"code": "4011", "name": "ヘッドウォータース", "sec": "A", "disc": "2026-08-14", "ptype": "2Q", "pend": "2026-06-30", "sales": 3351000000.0, "sg": 104.7, "op": 271000000.0, "og": -1229.2, "margin": 8.1, "np": -191000000.0, "ng": 267.3, "eps": "-41.66", "fsales": 8555000000.0, "prog": 39.2, "fop": 753000000.0, "div": "0", "alerts": [["黒字転換", "営業利益が赤字から黒字へ"], ["売上急伸", "売上 前期比 +104.7%"]]}, {"code": "4307", "name": "野村総合研究所", "sec": "A", "disc": "2026-07-30", "ptype": "1Q", "pend": "2026-06-30", "sales": 210455000000.0, "sg": 7.5, "op": 41711000000.0, "og": 12.0, "margin": 19.8, "np": 29214000000.0, "ng": 12.4, "eps": "51.42", "fsales": 850000000000.0, "prog": 24.8, "fop": 175000000000.0, "div": "84", "alerts": []}, {"code": "4397", "name": "チームスピリット", "sec": "B", "disc": "2026-07-15", "ptype": "3Q", "pend": "2026-05-31", "sales": 4432000000.0, "sg": 24.6, "op": 431000000.0, "og": 60.8, "margin": 9.7, "np": 294000000.0, "ng": 30.7, "eps": "18.65", "fsales": 5700000000.0, "prog": 77.8, "fop": 430000000.0, "div": "0", "alerts": [["利益急伸", "営業利益 前期比 +60.8%"]]}, {"code": "4431", "name": "スマレジ", "sec": "B", "disc": "2026-06-12", "ptype": "FY", "pend": "2026-04-30", "sales": 13345000000.0, "sg": 20.6, "op": 3216000000.0, "og": 35.4, "margin": 24.1, "np": 2228000000.0, "ng": 35.9, "eps": "115.71", "fsales": null, "prog": null, "fop": null, "div": "24", "alerts": []}, {"code": "4435", "name": "カオナビ", "sec": "B", "disc": "2025-05-13", "ptype": "FY", "pend": "2025-03-31", "sales": 9517000000.0, "sg": null, "op": 536000000.0, "og": null, "margin": 5.6, "np": 295000000.0, "ng": null, "eps": "25.37", "fsales": null, "prog": null, "fop": null, "div": "0", "alerts": []}, {"code": "4443", "name": "Sansan", "sec": "B", "disc": "2026-07-13", "ptype": "FY", "pend": "2026-05-31", "sales": 53761000000.0, "sg": 24.4, "op": 8185000000.0, "og": 192.3, "margin": 15.2, "np": 6778000000.0, "ng": 1498.6, "eps": "53.58", "fsales": null, "prog": null, "fop": null, "div": "2.5", "alerts": [["利益急伸", "営業利益 前期比 +192.3%"]]}, {"code": "4448", "name": "kubell", "sec": "B", "disc": "2026-08-14", "ptype": "2Q", "pend": "2026-06-30", "sales": 5276000000.0, "sg": 16.4, "op": 556000000.0, "og": 280.8, "margin": 10.5, "np": 490000000.0, "ng": -3600.0, "eps": "11.63", "fsales": null, "prog": null, "fop": null, "div": "0", "alerts": [["利益急伸", "営業利益 前期比 +280.8%"]]}, {"code": "4478", "name": "freee", "sec": "B", "disc": "2026-08-13", "ptype": "FY", "pend": "2026-06-30", "sales": 42441000000.0, "sg": 27.6, "op": 1091000000.0, "og": 78.9, "margin": 2.6, "np": 1077000000.0, "ng": -21.4, "eps": "18.2", "fsales": null, "prog": null, "fop": null, "div": "0", "alerts": [["利益急伸", "営業利益 前期比 +78.9%"]]}, {"code": "4722", "name": "フューチャー", "sec": "A", "disc": "2026-07-29", "ptype": "2Q", "pend": "2026-06-30", "sales": 38322000000.0, "sg": 7.5, "op": 7379000000.0, "og": 3.8, "margin": 19.3, "np": 5165000000.0, "ng": 13.0, "eps": "58.24", "fsales": 80600000000.0, "prog": 47.5, "fop": 17500000000.0, "div": "24", "alerts": []}, {"code": "4733", "name": "オービックビジネスコンサルタント", "sec": "B", "disc": "2026-07-22", "ptype": "1Q", "pend": "2026-06-30", "sales": 13831000000.0, "sg": 13.8, "op": 6577000000.0, "og": 18.1, "margin": 47.6, "np": 4877000000.0, "ng": 19.7, "eps": "64.89", "fsales": 57500000000.0, "prog": 24.1, "fop": 26500000000.0, "div": "130", "alerts": [["高利益率", "営業利益率 47.6%"]]}, {"code": "4776", "name": "サイボウズ", "sec": "B", "disc": "2026-08-13", "ptype": "2Q", "pend": "2026-06-30", "sales": 20780000000.0, "sg": 16.1, "op": 5963000000.0, "og": 15.5, "margin": 28.7, "np": 4067000000.0, "ng": 17.5, "eps": "88.16", "fsales": 42168000000.0, "prog": 49.3, "fop": 10514000000.0, "div": "50", "alerts": []}, {"code": "4812", "name": "電通総研", "sec": "A", "disc": "2026-07-29", "ptype": "2Q", "pend": "2026-06-30", "sales": 88649000000.0, "sg": 10.5, "op": 12342000000.0, "og": 15.8, "margin": 13.9, "np": 8888000000.0, "ng": 15.7, "eps": "45.54", "fsales": 182000000000.0, "prog": 48.7, "fop": 25500000000.0, "div": "45", "alerts": []}, {"code": "6088", "name": "シグマクシス・ホールディングス", "sec": "A", "disc": "2026-08-04", "ptype": "1Q", "pend": "2026-06-30", "sales": 5612000000.0, "sg": -10.1, "op": 1228000000.0, "og": -24.1, "margin": 21.9, "np": 882000000.0, "ng": -21.0, "eps": "10.85", "fsales": 25300000000.0, "prog": 22.2, "fop": 6600000000.0, "div": "26", "alerts": [["減収減益", "売上 -10.1% / 営業利益 -24.1%"]]}, {"code": "6191", "name": "エアトリ", "sec": "C", "disc": "2026-08-14", "ptype": "3Q", "pend": "2026-06-30", "sales": 27126000000.0, "sg": 35.4, "op": 3170000000.0, "og": 18.0, "margin": 11.7, "np": 2184000000.0, "ng": 34.6, "eps": "96.93", "fsales": 34000000000.0, "prog": 79.8, "fop": 1500000000.0, "div": "", "alerts": [["売上急伸", "売上 前期比 +35.4%"]]}, {"code": "6532", "name": "ベイカレント", "sec": "A", "disc": "2026-07-15", "ptype": "1Q", "pend": "2026-05-31", "sales": 44576000000.0, "sg": 29.9, "op": 14481000000.0, "og": 18.6, "margin": 32.5, "np": 10733000000.0, "ng": 19.0, "eps": "70.99", "fsales": 190000000000.0, "prog": 23.5, "fop": 64800000000.0, "div": "130", "alerts": [["高利益率", "営業利益率 32.5%"]]}, {"code": "7048", "name": "ベルトラ", "sec": "C", "disc": "2026-08-14", "ptype": "2Q", "pend": "2026-06-30", "sales": 2082000000.0, "sg": -0.9, "op": -189000000.0, "og": 112.4, "margin": -9.1, "np": -251000000.0, "ng": 217.7, "eps": "-6.86", "fsales": 5000000000.0, "prog": 41.6, "fop": 380000000.0, "div": "0", "alerts": []}, {"code": "7356", "name": "Retty", "sec": "C", "disc": "2026-08-13", "ptype": "3Q", "pend": "2026-06-30", "sales": 1130000000.0, "sg": -7.9, "op": -17000000.0, "og": null, "margin": -1.5, "np": 54000000.0, "ng": -1000.0, "eps": "3.64", "fsales": 1496000000.0, "prog": 75.5, "fop": 10000000.0, "div": "0", "alerts": [["赤字転落", "営業利益が黒字から赤字へ"]]}, {"code": "9418", "name": "U-NEXTホールディングス", "sec": "C", "disc": "2026-07-13", "ptype": "3Q", "pend": "2026-05-31", "sales": 332320000000.0, "sg": 17.2, "op": 25233000000.0, "og": 4.2, "margin": 7.6, "np": 12919000000.0, "ng": -4.8, "eps": "71.63", "fsales": 424000000000.0, "prog": 78.4, "fop": 33500000000.0, "div": "17", "alerts": []}, {"code": "9613", "name": "NTTデータグループ", "sec": "A", "disc": "2025-08-05", "ptype": "1Q", "pend": "2025-06-30", "sales": 1104369000000.0, "sg": null, "op": 57786000000.0, "og": null, "margin": 5.2, "np": 21085000000.0, "ng": null, "eps": "15.04", "fsales": 4936725000000.0, "prog": 22.4, "fop": 522037000000.0, "div": "", "alerts": []}, {"code": "9629", "name": "ピー・シー・エー", "sec": "B", "disc": "2026-07-21", "ptype": "1Q", "pend": "2026-06-30", "sales": 4332000000.0, "sg": 9.1, "op": 391000000.0, "og": -33.6, "margin": 9.0, "np": 207000000.0, "ng": -40.5, "eps": "10.33", "fsales": 18971000000.0, "prog": 22.8, "fop": 1267000000.0, "div": "40", "alerts": [["増収減益", "売上 +9.1% / 営業利益 -33.6%"], ["大幅減益", "営業利益 前期比 -33.6%"]]}];
+
+var ALERT_CAT = {"利益急伸":"good","高利益率":"good","売上急伸":"good","黒字転換":"turn","赤字転落":"alert","大幅減益":"alert","増収減益":"alert","減収減益":"alert"};
+var state = {filter:"all", query:"", thresh:50, sortKey:null, sortDir:1};
+
+function fmtSigned(v){ return v===null||v===undefined ? "—" : (v>0?"+":"")+v+"%"; }
+function fmtMoney(v){
+  if(v===null||v===undefined) return "—";
+  var oku=v/100000000;
+  return oku.toLocaleString("ja-JP",{maximumFractionDigits:2})+"億円";
+}
+function catsOf(c){ var s={}; c.alerts.forEach(function(a){ s[ALERT_CAT[a[0]]||"good"]=true; }); return s; }
+function hasAlert(c,t){ return c.alerts.some(function(a){ return a[0]===t; }); }
+function tagClassOf(t){ var cat=ALERT_CAT[t]||"good"; return cat==="good"?"good":cat; }
+function bigText(c){
+  if(hasAlert(c,"黒字転換")) return "売上 "+fmtSigned(c.sg)+" ／ 赤字 → 黒字へ";
+  if(hasAlert(c,"赤字転落")) return "営業利益 黒字 → 赤字へ";
+  var parts=[];
+  if(c.sg!==null&&c.sg!==undefined) parts.push("売上 "+fmtSigned(c.sg));
+  if(c.og!==null&&c.og!==undefined) parts.push("営業利益 "+fmtSigned(c.og));
+  if(!parts.length && c.margin!==null) parts.push("営業利益率 "+c.margin+"%");
+  return parts.join(" ／ ");
+}
+
+var WATCH = COMPANIES.filter(function(c){ return c.alerts.length>0; });
+var ALERT_TOTAL = COMPANIES.reduce(function(n,c){ return n+c.alerts.length; },0);
+
+function renderCards(){
+  var grid=document.getElementById("cards"); grid.innerHTML="";
+  var shown=0;
+  WATCH.forEach(function(c){
+    var cats=catsOf(c);
+    var passFilter = state.filter==="all" || !!cats[state.filter];
+    var passQuery = !state.query || c.name.toLowerCase().indexOf(state.query)>-1 || c.code.indexOf(state.query)>-1;
+    if(!passFilter||!passQuery) return;
+    shown++;
+    var tags=c.alerts.map(function(a){ return '<span class="tag '+tagClassOf(a[0])+'">'+a[0]+'</span>'; }).join("");
+    var desc=c.alerts.map(function(a){ return a[1]; }).join("。")+"。";
+    var el=document.createElement("article"); el.className="hl";
+    var threshNote;
+    if(hasAlert(c,"黒字転換")||hasAlert(c,"赤字転落")) threshNote="率ではなく状態で判定";
+    else if(c.og===null||c.og===undefined) threshNote="前期比データなし（状態・水準で判定）";
+    else if(c.og>=state.thresh) threshNote="しきい値（+"+state.thresh+"%）を超過";
+    else threshNote="営業利益の伸びはしきい値未満";
+    el.innerHTML =
+      '<div class="hl-top"><div><h3>'+c.name+'</h3><div class="code">'+c.code+' ／ '+c.disc+' 開示・'+c.ptype+'</div></div><div class="tags">'+tags+'</div></div>'+
+      '<div class="big">'+bigText(c)+'</div>'+
+      '<p class="desc">'+desc+'</p>'+
+      '<div class="nums"><div><span style="color:var(--muted);font-size:11.5px">売上 前期比</span><b>'+fmtSigned(c.sg)+'</b></div>'+
+      '<div><span style="color:var(--muted);font-size:11.5px">営業利益 前期比</span><b>'+(hasAlert(c,"黒字転換")?"黒字転換":fmtSigned(c.og))+'</b></div>'+
+      '<div><span style="color:var(--muted);font-size:11.5px">営業利益率</span><b>'+(c.margin===null||c.margin===undefined?"—":c.margin+"%")+'</b></div></div>'+
+      '<p class="note" style="margin:0">'+threshNote+'</p>'+
+      '<button class="detail-btn" data-code="'+c.code+'">数字の詳細を見る（実データ）</button>';
+    grid.appendChild(el);
+  });
+  document.getElementById("empty").style.display = shown? "none":"block";
+  document.getElementById("hitCount").textContent = "表示中 "+shown+"社 ／ Watch List "+WATCH.length+"社（アラート"+ALERT_TOTAL+"件）";
+  grid.querySelectorAll(".detail-btn").forEach(function(b){
+    b.addEventListener("click", function(){ openDetail(b.getAttribute("data-code")); });
+  });
+}
+
+function renderTable(){
+  var rows = COMPANIES.slice();
+  if(state.sortKey){
+    rows.sort(function(a,b){
+      var x,y;
+      if(state.sortKey==="judge"){ x=a.alerts.length; y=b.alerts.length; }
+      else { x=a[state.sortKey]; y=b[state.sortKey]; }
+      if(x===null||x===undefined) return 1; if(y===null||y===undefined) return -1;
+      if(typeof x==="string") return x.localeCompare(y,"ja")*state.sortDir;
+      return (x-y)*state.sortDir;
+    });
+  }
+  var tb=document.getElementById("tbody"); tb.innerHTML="";
+  rows.forEach(function(c){
+    var tr=document.createElement("tr");
+    function cls(v){ return v===null||v===undefined?"":(v<0?"neg":"pos"); }
+    var judge = c.alerts.length ? c.alerts.map(function(a){ return '<span class="tag '+tagClassOf(a[0])+'">'+a[0]+'</span>'; }).join(" ") : "—";
+    tr.innerHTML =
+      '<td data-l="銘柄"><strong>'+c.name+'</strong></td>'+
+      '<td data-l="コード">'+c.code+'</td>'+
+      '<td data-l="売上 前期比" class="'+cls(c.sg)+'">'+fmtSigned(c.sg)+'</td>'+
+      '<td data-l="営業利益 前期比" class="'+cls(c.og)+'">'+(hasAlert(c,"黒字転換")?"黒字転換":fmtSigned(c.og))+'</td>'+
+      '<td data-l="営業利益率">'+(c.margin===null||c.margin===undefined?"—":c.margin+"%")+'</td>'+
+      '<td data-l="判定">'+judge+'</td>';
+    tb.appendChild(tr);
+  });
+}
+
+document.querySelectorAll(".chip").forEach(function(ch){
+  ch.addEventListener("click", function(){
+    document.querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed","false")});
+    ch.setAttribute("aria-pressed","true");
+    state.filter=ch.getAttribute("data-filter");
+    renderCards();
+  });
+});
+document.getElementById("search").addEventListener("input", function(e){ state.query=e.target.value.trim().toLowerCase(); renderCards(); });
+document.getElementById("thresh").addEventListener("input", function(e){
+  state.thresh=parseInt(e.target.value,10);
+  document.getElementById("threshVal").textContent="+"+state.thresh+"%";
+  renderCards();
+});
+document.querySelectorAll("#tbl th").forEach(function(th){
+  th.addEventListener("click", function(){
+    var k=th.getAttribute("data-k");
+    if(state.sortKey===k) state.sortDir*=-1; else {state.sortKey=k; state.sortDir=1;}
+    renderTable();
+  });
+});
+
+/* Detail modal: figures from the J-Quants Latest Summary record (2026-12-06) */
+function openDetail(code){
+  var c=null;
+  COMPANIES.forEach(function(x){ if(x.code===code) c=x; });
+  if(!c) return;
+  document.getElementById("dlgCode").textContent=c.code+" ／ セクター "+c.sec;
+  document.getElementById("dlgTitle").textContent=c.name+" — 数字の詳細";
+  document.getElementById("dlgSub").textContent=c.disc+" 開示・"+c.ptype+"（対象期間末："+c.pend+"）／ J-Quants 短信サマリー";
+  var ogDisp = hasAlert(c,"黒字転換") ? fmtMoney(c.op)+"（黒字転換のため増減率は表示しません）" : fmtMoney(c.op)+"（前期比 "+fmtSigned(c.og)+"）";
+  var kv=[
+    ["売上高", fmtMoney(c.sales)+"（前期比 "+fmtSigned(c.sg)+"）"],
+    ["営業利益", ogDisp],
+    ["純利益", fmtMoney(c.np)+"（前期比 "+fmtSigned(c.ng)+"）"],
+    ["営業利益率", (c.margin===null||c.margin===undefined?"—":c.margin+"%")],
+    ["EPS", (c.eps===""||c.eps===null||c.eps===undefined?"—":c.eps+"円")],
+    ["年間配当予想", (c.div===""||c.div===null||c.div===undefined?"—":c.div+"円")],
+    ["通期予想：売上", fmtMoney(c.fsales)],
+    ["通期予想：営業利益", fmtMoney(c.fop)]
+  ];
+  var html="";
+  kv.forEach(function(p){ html+='<div><span>'+p[0]+'</span><strong>'+p[1]+'</strong></div>'; });
+  if(c.prog!==null&&c.prog!==undefined){
+    html+='<div><span>進捗率（売上／対 通期予想）</span><strong>'+c.prog+'%</strong><div class="progress"><i style="width:'+Math.min(c.prog,100)+'%"></i></div></div>';
+  }
+  if(c.alerts.length){
+    html+='<div><span>Watch List アラート</span><strong>'+c.alerts.map(function(a){return a[0];}).join("／")+'</strong></div>';
+  }
+  document.getElementById("dlgKv").innerHTML=html;
+  document.getElementById("dlg").showModal();
+}
+document.getElementById("dlgClose").addEventListener("click", function(){ document.getElementById("dlg").close(); });
+
+document.getElementById("copyBtn").addEventListener("click", function(){
+  var t=document.getElementById("promptText").textContent;
+  var msg=document.getElementById("copyMsg");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){ msg.textContent="コピーしました。Claude（J-Quants MCP接続）に貼って使えます。"; }, function(){ msg.textContent="コピーできませんでした。テキストを長押し／選択してコピーしてください。"; });
+  } else { msg.textContent="この環境では自動コピーできません。テキストを選択してコピーしてください。"; }
+});
+
+renderCards(); renderTable();
+</script>
+</body>
+</html>
