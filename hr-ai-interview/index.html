@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>採用業務のAI活用 ご提案書 | AISupports</title>
+<meta name="description" content="人材サービス事業者様へのご提案。申込書・契約書、応募者対応、選考フロー、そしてAIによる一次面接とスコアリングをご提案します。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#faf7f1; --paper:#fffdf9; --ink:#141310; --sub:#5c574d;
+    --gold:#b8862e; --gold-soft:#e9dcc0; --line:#e5ddcb; --card:#ffffff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--cream);color:var(--ink);font-family:"Noto Sans JP",sans-serif;line-height:1.85;font-size:15.5px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px}
+  header{border-bottom:1px solid var(--line);background:var(--cream)}
+  .header-in{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+  .brand{font-weight:900;letter-spacing:.14em;font-size:15px}
+  .brand span{color:var(--gold)}
+  .doc-label{font-size:12px;letter-spacing:.22em;color:var(--sub);border:1px solid var(--line);padding:5px 14px;border-radius:999px;background:var(--paper)}
+  .hero{padding:84px 0 64px}
+  .hero .to{font-size:13px;letter-spacing:.18em;color:var(--gold);font-weight:700;margin-bottom:22px}
+  .hero h1{font-family:"Zen Old Mincho",serif;font-weight:900;font-size:clamp(34px,6vw,54px);line-height:1.35;letter-spacing:.02em}
+  .hero h1 em{font-style:normal;color:var(--gold)}
+  .hero p.lead{margin-top:26px;font-size:16.5px;color:var(--sub);max-width:640px}
+  .hero .meta{margin-top:38px;display:flex;gap:28px;flex-wrap:wrap;font-size:13px;color:var(--sub)}
+  .hero .meta b{color:var(--ink);font-weight:700}
+  .rule{height:3px;background:var(--ink);width:64px;margin:0 0 8px}
+  section{padding:56px 0;border-top:1px solid var(--line)}
+  .sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:30px}
+  .sec-no{font-family:"Zen Old Mincho",serif;font-size:15px;color:var(--gold);font-weight:900;letter-spacing:.1em}
+  h2{font-size:clamp(21px,3.4vw,27px);font-weight:900;letter-spacing:.03em}
+  .sec-lead{color:var(--sub);max-width:680px;margin-bottom:28px}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 22px}
+  .card .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--gold);border:1px solid var(--gold-soft);background:#fbf6ea;border-radius:999px;padding:3px 11px;margin-bottom:14px}
+  .card h3{font-size:16.5px;font-weight:900;margin-bottom:10px;line-height:1.55}
+  .card p{font-size:13.5px;color:var(--sub);line-height:1.8}
+  .card ul{list-style:none;margin-top:12px}
+  .card ul li{font-size:13.5px;padding:5px 0 5px 18px;position:relative;border-top:1px dashed var(--line)}
+  .card ul li::before{content:"";position:absolute;left:2px;top:14px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+  /* feature (medama) */
+  .feature{background:var(--ink);color:#f5f1e8;border-radius:20px;padding:44px 40px;margin:8px 0}
+  .feature .f-tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.2em;color:#141310;background:var(--gold-soft);border-radius:999px;padding:4px 14px;margin-bottom:18px}
+  .feature h3{font-family:"Zen Old Mincho",serif;font-size:clamp(24px,4vw,34px);font-weight:900;line-height:1.45;color:#fff}
+  .feature h3 em{font-style:normal;color:#e6c87a}
+  .feature .f-lead{margin-top:16px;color:#cfc9ba;font-size:15px;max-width:680px}
+  .figure{background:#fffdf9;border-radius:14px;padding:22px 18px 12px;margin-top:28px}
+  .figure .cap{font-size:12px;color:var(--sub);text-align:center;padding:8px 0 10px}
+  .rec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+  .rec{background:#221f19;border:1px solid #3a362c;border-radius:12px;padding:20px}
+  .rec h4{font-size:14.5px;font-weight:900;color:#fff;margin-bottom:8px}
+  .rec p{font-size:13px;color:#bdb5a4;line-height:1.8}
+  .score{background:#fffdf9;border-radius:14px;padding:24px 26px;margin-top:14px;color:var(--ink)}
+  .score h4{font-size:14px;font-weight:900;letter-spacing:.06em;margin-bottom:4px}
+  .score .s-note{font-size:11.5px;color:var(--sub);margin-bottom:14px}
+  .srow{display:flex;align-items:center;gap:12px;padding:7px 0;border-top:1px dashed var(--line);font-size:13.5px}
+  .srow .name{width:170px;font-weight:700}
+  .srow .bar{flex:1;height:9px;background:#efe8d8;border-radius:99px;overflow:hidden}
+  .srow .bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
+  .srow .val{width:38px;text-align:right;font-weight:900}
+  /* simulator */
+  .sim{background:#fffdf9;border-radius:14px;padding:26px 26px 20px;margin-top:14px;color:var(--ink)}
+  .sim h4{font-size:15.5px;font-weight:900;letter-spacing:.04em}
+  .sim .s-note{font-size:12px;color:var(--sub);margin:4px 0 18px}
+  .sim-totals{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;background:#f4efe3;border-radius:12px;padding:16px 10px;text-align:center;margin-bottom:22px}
+  .sim-totals .lab{font-size:11px;color:var(--sub);letter-spacing:.08em}
+  .sim-totals .num{font-size:clamp(19px,3.4vw,27px);font-weight:900;line-height:1.3}
+  .sim-totals .num small{font-size:12px;font-weight:700}
+  .sim-totals .accent{color:var(--gold)}
+  .chart-wrap{position:relative}
+  .grid{position:absolute;left:0;right:0;border-top:1px dashed #ddd3ba;pointer-events:none}
+  .grid span{position:absolute;left:2px;top:-8px;font-size:10.5px;color:#a39a83;background:#fffdf9;padding:0 4px}
+  .chart{display:flex;align-items:flex-end;justify-content:space-around;height:230px;border-bottom:2px solid var(--line);padding:0 6px;position:relative}
+  .cgroup{display:flex;align-items:flex-end;gap:10px;height:100%}
+  .cbar-w{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+  .cbar{width:clamp(30px,7vw,52px);border-radius:8px 8px 0 0;transition:height .25s ease}
+  .cbar.before{background:#66708a}
+  .cbar.after{background:#2f7fe0}
+  .cval{font-size:12px;font-weight:700;color:var(--sub);margin-bottom:5px;white-space:nowrap}
+  .clabels{display:flex;justify-content:space-around;padding-top:10px}
+  .clabels div{font-size:12.5px;font-weight:700;text-align:center;width:33%}
+  .legend{display:flex;gap:22px;justify-content:center;margin-top:14px;font-size:12.5px;color:var(--sub)}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+  .slider-box{background:#f4efe3;border-radius:12px;padding:18px 22px 12px;margin-top:20px}
+  .slider-box .s-head{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-bottom:8px}
+  .slider-box input[type=range]{width:100%;accent-color:var(--ink);height:28px}
+  .slider-box .s-scale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--sub);font-style:italic}
+  .sim .assume{font-size:11.5px;color:var(--sub);margin-top:14px;line-height:1.7}
+  @media(max-width:720px){.sim-totals{grid-template-columns:repeat(2,1fr)}}
+  .guard{margin-top:22px;border:1px solid #3a362c;border-radius:12px;padding:18px 22px;font-size:13px;color:#bdb5a4}
+  .guard b{color:#fff}
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .step{background:var(--ink);color:#f5f1e8;border-radius:14px;padding:28px 24px}
+  .step .when{font-size:11.5px;letter-spacing:.16em;color:var(--gold-soft);font-weight:700}
+  .step h3{font-size:17px;font-weight:900;margin:10px 0 10px;color:#fff}
+  .step p{font-size:13.5px;color:#cfc9ba;line-height:1.8}
+  .why{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .why .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .why .item h3{font-size:15.5px;font-weight:900;margin-bottom:8px}
+  .why .item p{font-size:13.5px;color:var(--sub)}
+  .why .item b{color:var(--ink)}
+  footer{background:var(--ink);color:#efe9db;padding:56px 0 44px;margin-top:8px}
+  footer .f-brand{font-weight:900;letter-spacing:.14em;font-size:16px;color:#fff}
+  footer .f-brand span{color:var(--gold)}
+  footer p{font-size:13.5px;color:#bdb5a4;margin-top:12px}
+  footer a{color:#efe9db;text-decoration:none;border-bottom:1px solid var(--gold)}
+  .cta{display:inline-block;margin-top:22px;background:var(--gold);color:#fff;font-weight:700;font-size:14px;padding:13px 30px;border-radius:999px;text-decoration:none;border:none}
+  .small{font-size:12px;color:#8f887a;margin-top:26px}
+  svg text{font-family:"Noto Sans JP",sans-serif}
+  @media(max-width:720px){
+    .cards,.steps,.why,.rec-grid{grid-template-columns:1fr}
+    .hero{padding:56px 0 44px}
+    section{padding:44px 0}
+    .feature{padding:32px 22px}
+    .srow .name{width:120px}
+  }
+  @media print{body{background:#fff}.cta{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-in">
+    <div class="brand">AI<span>SUPPORTS</span></div>
+    <div class="doc-label">ご 提 案 書</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="to">人材サービス事業者 様</div>
+    <div class="rule"></div>
+    <h1>採用業務を、<em>AI</em>で軽くする。<br>人は、見極めに集中する。</h1>
+    <p class="lead">申込書・契約書の作成、応募者への対応、書類選考と日程調整。そして一次面接まで。採用支援の現場にある「繰り返しの作業」をAIに任せ、担当者が候補者と向き合う時間を取り戻すためのご提案です。</p>
+    <div class="meta">
+      <div>提案者　<b>AISupports（MLMAgency）林 毅</b></div>
+      <div>日付　<b>2026年12月</b></div>
+    </div>
+  </div>
+
+    <section>
+    <div class="sec-head"><div class="sec-no">01</div><h2>まず、ヒアリングから始めます</h2></div>
+    <p class="sec-lead">業務の中身を一番よく知っているのは、現場の皆さまです。ですので私からの提案は、決まった仕組みを持ち込むことではありません。最初に御社の業務の流れと困りごとをしっかり伺い、その内容に合わせて仕組みを設計するところから始めます。</p>
+    <div class="cards">
+      <div class="card">
+        <span class="tag">前提 1</span>
+        <h3>業務を聞く</h3>
+        <p>現行の進め方、工数、つまずきやすい箇所を、担当の方の言葉で伺います。ここがすべての設計の土台になります。</p>
+      </div>
+      <div class="card">
+        <span class="tag">前提 2</span>
+        <h3>基準を一緒に決める</h3>
+        <p>目玉となるAIスコアリングの評価項目も、御社が候補者に求める基準をヒアリングしてから、一緒に設計します。</p>
+      </div>
+      <div class="card">
+        <span class="tag">前提 3</span>
+        <h3>小さく試す</h3>
+        <p>いきなり全部は変えません。効果の見込みが大きい業務から1つ試し、数字で確認してから広げます。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-no">02</div><h2>ご提案する3つの仕組み</h2></div>
+    <p class="sec-lead">ヒアリングで伺った内容をもとに、まずは次の3つを軸に設計します。どれから始めるかも、御社の状況に合わせて一緒に決めます。</p>
+    <div class="cards">
+      <div class="card">
+        <span class="tag">仕組み 1</span>
+        <h3>書類と原稿の下書き自動化</h3>
+        <p>入力項目から申込書・契約書の下書きを自動生成し、人は確認と送付に集中。求人原稿も、過去の実績原稿をもとにドラフトを作成します。</p>
+        <ul>
+          <li>申込書・契約書の下書き生成と回収リマインド</li>
+          <li>求人原稿のドラフト作成</li>
+          <li>写真加工など制作工程の手順標準化</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag">仕組み 2</span>
+        <h3>応募者対応の一次対応</h3>
+        <p>LINE・メールの定型的な質問にはAIが下書きを用意し、担当者は承認して送るだけに。外国人材の応募には多言語での対応も可能です。</p>
+        <ul>
+          <li>よくある質問への回答ドラフト自動作成</li>
+          <li>仕事の詳細説明の自動案内</li>
+          <li>外国人材向けの多言語対応</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag">仕組み 3</span>
+        <h3>選考フローの半自動化</h3>
+        <p>応募受付から書類選考の補助、面接日程の調整までを一続きの流れに。選考の判断そのものは、必ず人が行う設計にします。</p>
+        <ul>
+          <li>応募受付と書類の整理・要約</li>
+          <li>評価観点に沿った選考補助レポート</li>
+          <li>面接日程の自動調整と誘導文の作成</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-no">03</div><h2>目玉 ― AIによる一次面接とスコアリング</h2></div>
+
+    <div class="feature">
+      <span class="f-tag">本提案の目玉</span>
+      <h3>面接は<em>24時間</em>、候補者の都合で。<br>記録と採点はAI、判断は人。</h3>
+      <p class="f-lead">最新のリアルタイム音声・映像AIが、候補者の都合のよい時間に一次面接を実施。発言だけでなく、話し方や表情といった候補者の様子も記録し、御社の評価基準に沿って自動でスコアリングします。面接データと採用結果が蓄積されるほど学習が進み、スコアリングの精度と、企業と候補者のマッチング率は上がっていきます。</p>
+
+      <div class="figure">
+        <svg viewBox="0 0 840 150" width="100%" role="img" aria-label="AI一次面接の流れ">
+          <defs>
+            <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#b8862e"></path>
+            </marker>
+          </defs>
+          <g font-size="13.5" fill="#141310">
+            <rect x="5" y="35" width="140" height="80" rx="12" fill="#ffffff" stroke="#e5ddcb"></rect>
+            <text x="75" y="70" text-anchor="middle" font-weight="700">応募</text>
+            <text x="75" y="92" text-anchor="middle" font-size="11.5" fill="#5c574d">24時間受付</text>
+            <rect x="180" y="35" width="140" height="80" rx="12" fill="#141310"></rect>
+            <text x="250" y="70" text-anchor="middle" font-weight="700" fill="#ffffff">AI一次面接</text>
+            <text x="250" y="92" text-anchor="middle" font-size="11.5" fill="#cfc9ba">音声・映像で対話</text>
+            <rect x="355" y="35" width="140" height="80" rx="12" fill="#ffffff" stroke="#e5ddcb"></rect>
+            <text x="425" y="70" text-anchor="middle" font-weight="700">記録</text>
+            <text x="425" y="92" text-anchor="middle" font-size="11.5" fill="#5c574d">発言・様子を保存</text>
+            <rect x="530" y="35" width="140" height="80" rx="12" fill="#b8862e"></rect>
+            <text x="600" y="70" text-anchor="middle" font-weight="700" fill="#ffffff">スコアリング</text>
+            <text x="600" y="92" text-anchor="middle" font-size="11.5" fill="#f7ead0">企業基準で自動採点</text>
+            <rect x="705" y="35" width="130" height="80" rx="12" fill="#ffffff" stroke="#e5ddcb"></rect>
+            <text x="770" y="70" text-anchor="middle" font-weight="700">人が判断</text>
+            <text x="770" y="92" text-anchor="middle" font-size="11.5" fill="#5c574d">二次面接へ</text>
+            <line x1="148" y1="75" x2="174" y2="75" stroke="#b8862e" stroke-width="2.5" marker-end="url(#arw)"></line>
+            <line x1="323" y1="75" x2="349" y2="75" stroke="#b8862e" stroke-width="2.5" marker-end="url(#arw)"></line>
+            <line x1="498" y1="75" x2="524" y2="75" stroke="#b8862e" stroke-width="2.5" marker-end="url(#arw)"></line>
+            <line x1="673" y1="75" x2="699" y2="75" stroke="#b8862e" stroke-width="2.5" marker-end="url(#arw)"></line>
+          </g>
+        </svg>
+        <div class="cap">AI一次面接の流れ ― AIは一次対応とレポート作成を担い、最終判断は人が行います</div>
+      </div>
+
+      <div class="rec-grid">
+        <div class="rec">
+          <h4>発言を記録する</h4>
+          <p>質問への回答をその場で文字起こしし、要約まで自動生成。面接後の議事録づくりが不要になります。</p>
+        </div>
+        <div class="rec">
+          <h4>様子も記録する</h4>
+          <p>話す速度や間、声のトーン、表情や視線の変化といった非言語の情報を、評価の補助材料として記録します。</p>
+        </div>
+        <div class="rec">
+          <h4>深掘り質問まで</h4>
+          <p>回答の内容に応じて、その場で質問を深掘り。決まった質問を読み上げるだけの面接にはなりません。</p>
+        </div>
+      </div>
+
+      <div class="score">
+        <h4>スコアリングレポート（イメージ）</h4>
+        <div class="s-note">評価項目（ルーブリック）はヒアリングを通じて御社の基準に合わせて設計し、その基準で自動採点します。根拠となった発言や場面とあわせて提示します。</div>
+        <div class="srow"><div class="name">経験・スキルの適合</div><div class="bar"><i style="width:84%"></i></div><div class="val">4.2</div></div>
+        <div class="srow"><div class="name">コミュニケーション</div><div class="bar"><i style="width:90%"></i></div><div class="val">4.5</div></div>
+        <div class="srow"><div class="name">志望度・熱意</div><div class="bar"><i style="width:76%"></i></div><div class="val">3.8</div></div>
+        <div class="srow"><div class="name">入社条件の一致</div><div class="bar"><i style="width:96%"></i></div><div class="val">4.8</div></div>
+      </div>
+
+      <div class="figure">
+        <svg viewBox="0 0 840 205" width="100%" role="img" aria-label="学習による精度向上の仕組み">
+          <defs>
+            <marker id="arw2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#b8862e"></path>
+            </marker>
+          </defs>
+          <g font-size="13" fill="#141310">
+            <rect x="5" y="20" width="150" height="64" rx="12" fill="#ffffff" stroke="#e5ddcb"></rect>
+            <text x="80" y="48" text-anchor="middle" font-weight="700">面接データの蓄積</text>
+            <text x="80" y="68" text-anchor="middle" font-size="11" fill="#5c574d">発言・様子・スコア</text>
+            <rect x="195" y="20" width="150" height="64" rx="12" fill="#ffffff" stroke="#e5ddcb"></rect>
+            <text x="270" y="48" text-anchor="middle" font-weight="700">採用結果とひも付け</text>
+            <text x="270" y="68" text-anchor="middle" font-size="11" fill="#5c574d">活躍した人材の特徴</text>
+            <rect x="385" y="20" width="150" height="64" rx="12" fill="#141310"></rect>
+            <text x="460" y="48" text-anchor="middle" font-weight="700" fill="#ffffff">学習・基準の更新</text>
+            <text x="460" y="68" text-anchor="middle" font-size="11" fill="#cfc9ba">評価のズレを補正</text>
+            <rect x="575" y="20" width="150" height="64" rx="12" fill="#b8862e"></rect>
+            <text x="650" y="48" text-anchor="middle" font-weight="700" fill="#ffffff">精度と適合率の向上</text>
+            <text x="650" y="68" text-anchor="middle" font-size="11" fill="#f7ead0">次の面接へ反映</text>
+            <line x1="158" y1="52" x2="189" y2="52" stroke="#b8862e" stroke-width="2.5" marker-end="url(#arw2)"></line>
+            <line x1="348" y1="52" x2="379" y2="52" stroke="#b8862e" stroke-width="2.5" marker-end="url(#arw2)"></line>
+            <line x1="538" y1="52" x2="569" y2="52" stroke="#b8862e" stroke-width="2.5" marker-end="url(#arw2)"></line>
+            <path d="M650,88 C650,140 80,140 80,92" fill="none" stroke="#b8862e" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#arw2)"></path>
+            <text x="365" y="132" text-anchor="middle" font-size="12" fill="#5c574d">回すほど、御社にとっての「良い候補者」が明確になります</text>
+            <polyline points="752,84 772,66 792,52 812,34 830,22" fill="none" stroke="#b8862e" stroke-width="3"></polyline>
+            <circle cx="752" cy="84" r="4" fill="#b8862e"></circle>
+            <circle cx="830" cy="22" r="4" fill="#b8862e"></circle>
+            <text x="791" y="112" text-anchor="middle" font-size="11" fill="#5c574d">マッチング率</text>
+            <text x="791" y="128" text-anchor="middle" font-size="11" fill="#5c574d">向上イメージ</text>
+          </g>
+        </svg>
+        <div class="cap">学習の循環（概念図） ― 面接と採用結果のデータが、次の面接の精度を上げます</div>
+      </div>
+
+      <div class="sim">
+        <h4>採用業務の月間工数シミュレーション</h4>
+        <div class="s-note">AI一次面接の導入前後で、一次選考にかかる月間工数を比較します。下のスライダーで月間応募者数を動かすと、グラフと削減時間がその場で変わります。</div>
+        <div class="sim-totals">
+          <div><div class="lab">導入前（合計）</div><div class="num"><span id="tBefore">65.0</span><small> 時間</small></div></div>
+          <div><div class="lab">導入後（合計）</div><div class="num"><span id="tAfter">20.0</span><small> 時間</small></div></div>
+          <div><div class="lab">削減工数</div><div class="num accent"><span id="tSave">45.0</span><small> 時間</small></div></div>
+          <div><div class="lab">削減率</div><div class="num accent"><span id="tRate">69.2</span><small> %</small></div></div>
+        </div>
+        <div class="chart-wrap">
+        <div class="grid" style="bottom:33.3%"><span>50h</span></div>
+        <div class="grid" style="bottom:66.6%"><span>100h</span></div>
+        <div class="grid" style="bottom:99%"><span>150h</span></div>
+        <div class="chart" id="chart">
+          <div class="cgroup">
+            <div class="cbar-w"><div class="cval" id="v0b">12.5h</div><div class="cbar before" id="b0b"></div></div>
+            <div class="cbar-w"><div class="cval" id="v0a">2.5h</div><div class="cbar after" id="b0a"></div></div>
+          </div>
+          <div class="cgroup">
+            <div class="cbar-w"><div class="cval" id="v1b">37.5h</div><div class="cbar before" id="b1b"></div></div>
+            <div class="cbar-w"><div class="cval" id="v1a">10.0h</div><div class="cbar after" id="b1a"></div></div>
+          </div>
+          <div class="cgroup">
+            <div class="cbar-w"><div class="cval" id="v2b">15.0h</div><div class="cbar before" id="b2b"></div></div>
+            <div class="cbar-w"><div class="cval" id="v2a">7.5h</div><div class="cbar after" id="b2a"></div></div>
+          </div>
+        </div>
+        </div>
+        <div class="clabels"><div>日程調整</div><div>一次面接</div><div>議事録・評価作成</div></div>
+        <div class="legend"><span><i style="background:#66708a"></i>導入前（従来）</span><span><i style="background:#2f7fe0"></i>導入後（AI活用）</span></div>
+        <div class="slider-box">
+          <div class="s-head"><span>月間応募者数（名）</span><span><span id="nVal">50</span>名</span></div>
+          <input type="range" id="nSlider" min="10" max="200" step="5" value="50">
+          <div class="s-scale"><span>10名</span><span>100名</span><span>200名</span></div>
+        </div>
+        <p class="assume">※試算の前提：応募者1名あたりの一次選考工数を、導入前78分 → 導入後24分と想定（日程調整 15分→3分／一次面接 45分→12分／議事録・評価作成 18分→9分）。一次面接はAIが対応し、担当者は要点と録画の確認のみを行う想定です。実際の削減幅は、試験導入の際に実測してご報告します。</p>
+      </div>
+
+      <div class="guard">
+        <b>運用の前提：</b> 合否の判定は必ず人が行い、AIのスコアのみで自動的に不合格にすることはしません。候補者には、AI面接であることと録画・記録の利用範囲を事前に説明し、同意を得てから実施します。非言語の情報は、あくまで評価の補助として扱います。
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-no">04</div><h2>進め方 ― 小さく始めて、数字で判断</h2></div>
+    <div class="steps">
+      <div class="step">
+        <div class="when">STEP 1 ／ 情報交換</div>
+        <h3>業務の棚卸し</h3>
+        <p>3時間程度の情報交換で、現行業務の流れと工数を整理。AI化できる業務と、効果の見込みを一緒に選びます。</p>
+      </div>
+      <div class="step">
+        <div class="when">STEP 2 ／ 初月</div>
+        <h3>1業務で試験導入</h3>
+        <p>効果の出やすい業務を1つ選び、小さく試します。導入前後の工数を数字で比べ、続けるかどうかを判断します。</p>
+      </div>
+      <div class="step">
+        <div class="when">STEP 3 ／ 2ヶ月目〜</div>
+        <h3>広げて、社内に残す</h3>
+        <p>他の業務へ展開し、AI一次面接の試験導入もこの段階で検討。手順書とプロンプトはすべて文書でお渡しし、御社だけで回し続けられる形にします。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-no">05</div><h2>AISupportsの進め方</h2></div>
+    <div class="why">
+      <div class="item">
+        <h3>すべて文書でお渡しします</h3>
+        <p>対応の記録、設定、AIとのやり取りはすべてMarkdown形式で納品します。特定の業者に依存せず、<b>御社の中で使い続けられる</b>ことが前提です。</p>
+      </div>
+      <div class="item">
+        <h3>支援実績</h3>
+        <p>年商50億規模の小売企業にて全社AI基盤の構築を1年半継続支援し、<b>月80時間の業務削減</b>を実現。信用金庫の外部IT・DXアドバイザー、Google AI Professional認定。</p>
+      </div>
+      <div class="item">
+        <h3>削減と売上の2軸で考えます</h3>
+        <p>業務時間と固定費の削減、そして対応スピード向上による応募件数・成約への貢献。<b>効果は数字で報告</b>します。</p>
+      </div>
+      <div class="item">
+        <h3>教えることを仕事にしています</h3>
+        <p>作って終わりではなく、担当者の方が自分で使い、直せるようになるところまで伴走します。</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="f-brand">AI<span>SUPPORTS</span></div>
+    <p>まずは情報交換の場で、御社の業務の流れをお聞かせください。<br>
+    AISupports（MLMAgency）代表　林 毅（Hayashi Tsuyoshi）</p>
+    <a class="cta" href="https://aisupports.cc">aisupports.cc を見る</a>
+    <p>お問い合わせ： <a href="mailto:hello@aisupports.cc">hello@aisupports.cc</a> ／ <a href="https://aisupports.cc">https://aisupports.cc</a></p>
+    <p class="small">本提案書は、採用業務へのAI活用に関するご提案です。スコアリングレポートと学習の循環は概念図・イメージを含みます。効果の数値は、試験導入の際に実測してご報告します。</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // 応募者1名あたりの工数（分）： [日程調整, 一次面接, 議事録・評価作成]
+  var beforeMin = [15, 45, 18];
+  var afterMin  = [3, 12, 9];
+  var slider = document.getElementById('nSlider');
+  function fmt(h){ return (Math.round(h * 10) / 10).toFixed(1); }
+  function render(){
+    var n = parseInt(slider.value, 10);
+    document.getElementById('nVal').textContent = n;
+    var bH = beforeMin.map(function(m){ return m * n / 60; });
+    var aH = afterMin.map(function(m){ return m * n / 60; });
+    var tB = bH.reduce(function(a,b){ return a + b; }, 0);
+    var tA = aH.reduce(function(a,b){ return a + b; }, 0);
+    document.getElementById('tBefore').textContent = fmt(tB);
+    document.getElementById('tAfter').textContent = fmt(tA);
+    document.getElementById('tSave').textContent = fmt(tB - tA);
+    document.getElementById('tRate').textContent = fmt((tB - tA) / tB * 100);
+    var max = 150; // 固定スケール（最大200名×一次面接45分=150時間）。人数で棒の絶対高が変わる
+    for (var i = 0; i < 3; i++){
+      document.getElementById('b' + i + 'b').style.height = (bH[i] / max * 100) + '%';
+      document.getElementById('b' + i + 'a').style.height = (aH[i] / max * 100) + '%';
+      document.getElementById('v' + i + 'b').textContent = fmt(bH[i]) + 'h';
+      document.getElementById('v' + i + 'a').textContent = fmt(aH[i]) + 'h';
+    }
+  }
+  slider.addEventListener('input', render);
+  render();
+})();
+</script>
+
+</body>
+</html>
